@@ -1,13 +1,14 @@
-// "Bộ não" của bản thử giao diện: nhớ ai đang đăng nhập, tủ phim, ghi chú, cài đặt
+// "Bộ não" của app: nhớ ai đang đăng nhập, tủ phim, ghi chú, cài đặt
 // và hộp thoại nào đang mở. Mọi màn hình đọc và sửa dữ liệu qua đây.
-// Hiện dữ liệu chỉ nằm trong bộ nhớ (tắt app là về lại dữ liệu mẫu).
-// Bước 4 sẽ lưu vào máy (AsyncStorage), Bước 8 đồng bộ lên cloud.
+// Thông tin phim lấy từ TMDB (lib/tmdb.ts). Tài khoản và tủ phim vẫn là dữ liệu mẫu,
+// chỉ nằm trong bộ nhớ (tắt app là về lại dữ liệu mẫu).
+// Bước 3 làm tài khoản thật, Bước 4 lưu tủ phim vào máy (AsyncStorage), Bước 8 đồng bộ lên cloud.
 
 import { createContext, useContext, useState, type ReactNode } from 'react';
 
 import { DEMO_ACCOUNT_ID, makeDemoAccount, makeNewAccount, makeShelfItem } from '@/data/mockAccount';
-import { mockCatalog } from '@/data/mockMovies';
 import { initials, todayIso } from '@/lib/format';
+import { recall } from '@/lib/movieStore';
 import type { Account, Kind, Movie, QuickNote, Settings, ShelfFilter, ShelfItem, Status } from '@/lib/types';
 
 export type Modal =
@@ -57,9 +58,11 @@ function useAppState() {
 
   const account = state.currentId ? state.accounts[state.currentId] : null;
   const loggedIn = !!account;
-  const catalog: Movie[] = account ? [...mockCatalog, ...account.customMovies] : mockCatalog;
+  const customMovies: Movie[] = account ? account.customMovies : [];
 
-  const getMovie = (id: string): Movie | undefined => catalog.find((m) => m.id === id);
+  // Tra thông tin phim theo mã: bản chụp trong tủ → phim tự thêm → phim vừa lấy từ TMDB
+  const getMovie = (id: string): Movie | undefined =>
+    account?.snapshots[id] ?? account?.customMovies.find((m) => m.id === id) ?? recall(id);
   const getItem = (id: string): ShelfItem | null => {
     const it = account?.shelf[id];
     return it && !it.deleted ? it : null;
@@ -79,7 +82,15 @@ function useAppState() {
   };
 
   const findMovieIn = (a: Account, id: string) =>
-    mockCatalog.find((m) => m.id === id) ?? a.customMovies.find((m) => m.id === id);
+    a.customMovies.find((m) => m.id === id) ?? recall(id) ?? a.snapshots[id];
+
+  // Cập nhật bản chụp thông tin phim TMDB khi phim được lưu / sửa trong tủ
+  const snapshotsWith = (a: Account, id: string): Record<string, Movie> => {
+    const fresh = recall(id);
+    if (!fresh || fresh.manual) return a.snapshots;
+    const old = a.snapshots[id];
+    return { ...a.snapshots, [id]: old ? { ...old, ...fresh, cast: fresh.cast || old.cast } : fresh };
+  };
 
   // Sửa một phim trong tủ (tạo mới nếu chưa có hoặc đã bị đánh dấu xóa)
   const patchItem = (
@@ -100,9 +111,9 @@ function useAppState() {
   };
 
   // Đặt trạng thái cho một phim trong tủ của tài khoản `a`
-  const statusShelf = (a: Account, movieId: string, status: Status) => {
+  const statusShelf = (a: Account, movieId: string, status: Status): Partial<Account> => {
     const today = todayIso();
-    return patchItem(
+    const shelf = patchItem(
       a,
       movieId,
       (it, movie) => {
@@ -114,6 +125,7 @@ function useAppState() {
       },
       status,
     );
+    return { shelf, snapshots: snapshotsWith(a, movieId) };
   };
   const ratingAfter = (movieId: string, status: Status): Modal | null =>
     status === 'da_xem' || status === 'bo_do' ? { type: 'rating', movieId } : null;
@@ -123,7 +135,7 @@ function useAppState() {
     let a = acc;
     let modal: Modal | null = null;
     if (s.pending) {
-      a = { ...acc, shelf: statusShelf(acc, s.pending.movieId, s.pending.status) };
+      a = { ...acc, ...statusShelf(acc, s.pending.movieId, s.pending.status) };
       modal = ratingAfter(s.pending.movieId, s.pending.status);
     }
     return {
@@ -173,7 +185,7 @@ function useAppState() {
     // ---- Tủ phim ----
     setStatus(movieId: string, status: Status) {
       const modal = ratingAfter(movieId, status);
-      editAccount((a) => ({ shelf: statusShelf(a, movieId, status) }), modal ? { modal } : {});
+      editAccount((a) => statusShelf(a, movieId, status), modal ? { modal } : {});
     },
     plusEp(movieId: string) {
       const movie = getMovie(movieId);
@@ -323,6 +335,7 @@ function useAppState() {
           const shelf = patchItem(a, movieId, (it) => ({ note: [it.note, extra].filter(Boolean).join('\n') }), 'muon_xem');
           return {
             shelf,
+            snapshots: snapshotsWith(a, movieId),
             notes: a.notes.map((n) => (n.id === noteId ? { ...n, deleted: true, linkedMovieId: movieId, updatedAt: Date.now() } : n)),
           };
         },
@@ -358,7 +371,7 @@ function useAppState() {
   return {
     loggedIn,
     account,
-    catalog,
+    customMovies,
     getMovie,
     getItem,
     shelfItems,

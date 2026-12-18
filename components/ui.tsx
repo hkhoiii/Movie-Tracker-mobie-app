@@ -3,6 +3,7 @@
 import { Image } from 'expo-image';
 import { useRef, type ReactNode } from 'react';
 import {
+  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -554,5 +555,59 @@ const styles = StyleSheet.create({
     backgroundColor: colors.accent,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+});
+
+// ---------- Báo lỗi / đang tải ----------
+// Khung báo lỗi dễ hiểu (mất mạng, sai key…) kèm nút Thử lại. Không bao giờ hiện key.
+export function ErrorBox({ text, onRetry, style }: { text: string; onRetry?: () => void; style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[styles2.errorBox, style]}>
+      <Txt size={13} lh={1.5} color={colors.textSoft} style={{ flex: 1 }}>
+        {text}
+      </Txt>
+      {onRetry ? <Btn label={S.loi.thuLai} kind="outline" height={40} size={13} style={{ borderRadius: 10, paddingHorizontal: 12 }} onPress={onRetry} /> : null}
+    </View>
+  );
+}
+
+export function Loading({ style }: { style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8 }, style]}>
+      <ActivityIndicator color={colors.accent} size="small" />
+      <Txt size={13} color={colors.textSub}>
+        {S.loi.dangTai}
+      </Txt>
+    </View>
+  );
+}
+
+// Dải nhỏ báo đang dùng thông tin cũ trên máy vì không có mạng
+export function StaleNote({ style }: { style?: StyleProp<ViewStyle> }) {
+  return (
+    <View style={[styles2.stale, style]}>
+      <Txt size={12} lh={1.4} color={colors.infoText}>
+        {S.loi.banCu}
+      </Txt>
+    </View>
+  );
+}
+
+const styles2 = StyleSheet.create({
+  errorBox: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: colors.border,
+    backgroundColor: colors.card,
+  },
+  stale: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    backgroundColor: colors.infoBg,
   },
 });

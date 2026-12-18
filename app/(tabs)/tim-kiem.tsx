@@ -1,4 +1,5 @@
-// Màn Tìm kiếm: gõ tên tiếng Việt, tiếng Anh hoặc tên gốc (gõ không dấu vẫn ra).
+// Màn Tìm kiếm: gõ tên tiếng Việt, tiếng Anh hoặc tên gốc → hỏi TMDB (gõ không dấu vẫn ra).
+// Chưa gõ gì: hiện phim Thịnh hành làm gợi ý. Phim tự thêm (khi đã đăng nhập) cũng được tìm.
 // Phim đã có trong tủ hiện dấu ✓ (chỉ khi đã đăng nhập).
 // Khi đang "Tìm và gắn phim" cho một ghi chú: chọn phim là ghi chú được gắn vào phim đó.
 
@@ -8,11 +9,13 @@ import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
-import { Btn, Poster, ScreenTitle, Txt } from '@/components/ui';
+import { Btn, ErrorBox, Loading, Poster, ScreenTitle, Txt } from '@/components/ui';
 import { S } from '@/constants/strings';
 import { colors, fonts } from '@/constants/theme';
 import { normalize } from '@/lib/format';
+import { errorText } from '@/lib/tmdb';
 import type { Movie } from '@/lib/types';
+import { useSearch, useTrending } from '@/lib/useTmdb';
 import { useApp } from '@/state/AppContext';
 
 export default function TimKiem() {
@@ -22,14 +25,22 @@ export default function TimKiem() {
   const [q, setQ] = useState('');
 
   const nq = normalize(q);
-  const results = app.catalog.filter(
-    (m) => !nq || normalize(m.title).includes(nq) || normalize(m.orig).includes(nq) || normalize(m.en).includes(nq),
-  );
-  const label = nq
-    ? results.length
-      ? S.timKiem.ketQua(results.length, q.trim())
-      : S.timKiem.khongCoKetQua(q.trim())
-    : S.timKiem.goiYChoBan;
+  const search = useSearch(q);
+  const trend = useTrending();
+
+  // Phim tự thêm khớp chữ đã gõ (tìm ngay trên máy)
+  const mine = nq
+    ? app.customMovies.filter((m) => normalize(m.title).includes(nq))
+    : [];
+  const results: Movie[] = nq ? [...mine, ...(search.data ?? [])] : (trend.data ?? []);
+  const busy = nq ? search.loading : trend.loading && !trend.data;
+  const err = nq ? search.error : trend.error;
+  const retry = nq ? search.retry : trend.retry;
+
+  let label: string = S.timKiem.goiYChoBan;
+  if (nq && !search.loading) {
+    label = results.length ? S.timKiem.ketQua(results.length, q.trim()) : S.timKiem.khongCoKetQua(q.trim());
+  }
 
   const attaching = app.loggedIn && !!app.attachNoteId;
 
@@ -83,14 +94,19 @@ export default function TimKiem() {
         </View>
       </View>
 
-      <Txt size={12} color={colors.textSub} style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 }}>
-        {label}
-      </Txt>
+      {busy ? (
+        <Loading style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 }} />
+      ) : err && results.length === 0 ? null : (
+        <Txt size={12} color={colors.textSub} style={{ paddingHorizontal: 20, paddingTop: 4, paddingBottom: 8 }}>
+          {label}
+        </Txt>
+      )}
+      {err && !busy ? <ErrorBox text={errorText(err)} onRetry={retry} style={{ marginHorizontal: 16, marginBottom: 8 }} /> : null}
 
       {results.map((m) => {
         const saved = app.loggedIn && !!app.getItem(m.id);
         const sub = [m.orig, m.en].filter(Boolean).join(' · ') || S.timKiem.phimTuThem;
-        const line2 = [m.year, m.kind === 'phim_bo' ? S.chung.phimBo : S.chung.phimLe, m.country].filter(Boolean).join(' · ');
+        const line2 = [m.year || '', m.kind === 'phim_bo' ? S.chung.phimBo : S.chung.phimLe, m.country].filter(Boolean).join(' · ');
         return (
           <Pressable
             key={m.id}

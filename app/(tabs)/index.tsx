@@ -1,18 +1,20 @@
-// Màn Khám phá: nút lọc kéo ngang, hàng "Gợi ý của Movie Tracker" (danh sách chọn sẵn)
-// và lưới 3 cột "Thịnh hành" (bản thử: dữ liệu mẫu; Bước 2.3 lấy từ TMDB).
+// Màn Khám phá: nút lọc kéo ngang, hàng "Gợi ý của Movie Tracker" (danh sách chọn sẵn
+// trong constants/featuredMovies.ts) và lưới 3 cột "Thịnh hành" lấy từ TMDB (giữ tạm 1 ngày).
+// Mất mạng: hàng Gợi ý vẫn hiện tên, năm, quốc gia; Thịnh hành hiện bản cũ trên máy nếu có.
 
 import { useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { MovieTile } from '@/components/MovieTile';
-import { ChipRow, SavedBadge, ScoreBadge, Txt } from '@/components/ui';
-import { featuredMovies } from '@/constants/featuredMovies';
+import { ChipRow, ErrorBox, Loading, SavedBadge, ScoreBadge, StaleNote, Txt } from '@/components/ui';
+import { featuredMovies, type FeaturedMovie } from '@/constants/featuredMovies';
 import { S } from '@/constants/strings';
 import { colors } from '@/constants/theme';
-import { mockTrendingIds } from '@/data/mockMovies';
-import { fmtScore } from '@/lib/format';
+import { fmtScore, initials } from '@/lib/format';
+import { errorText, movieId } from '@/lib/tmdb';
 import type { Group, Movie } from '@/lib/types';
+import { useFeaturedInfo, useTrending } from '@/lib/useTmdb';
 import { useApp } from '@/state/AppContext';
 
 type Cat = 'tat_ca' | Group;
@@ -24,20 +26,51 @@ const CATS: { key: Cat; label: string }[] = [
   { key: 'phim_le', label: S.khamPha.loc.phimLe },
 ];
 
+// Thông tin tối thiểu từ featuredMovies.ts (dùng khi chưa lấy được từ TMDB)
+function fromFeatured(f: FeaturedMovie): Movie {
+  const id = movieId(f.loai === 'phim_bo' ? 'tv' : 'movie', f.tmdbId);
+  return {
+    id,
+    tmdbId: f.tmdbId,
+    title: f.ten,
+    orig: '',
+    en: '',
+    year: f.nam,
+    country: f.quocGia,
+    genres: '',
+    kind: f.loai,
+    group: f.nhom,
+    score: null,
+    total: 0,
+    overview: '',
+    cast: '',
+    color: '#2B3F73',
+    ini: initials(f.ten).slice(0, 3),
+  };
+}
+
 export default function KhamPha() {
   const app = useApp();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
   const [cat, setCat] = useState<Cat>('tat_ca');
+  const info = useFeaturedInfo();
+  const trend = useTrending();
 
   const ok = (m: Movie) => cat === 'tat_ca' || m.group === cat;
+
+  // Tên, năm, quốc gia, nhóm lọc lấy từ featuredMovies.ts (bạn tự ghi); poster, điểm lấy từ TMDB
   const featured = featuredMovies
-    .map((f) => app.getMovie(f.id))
-    .filter((m): m is Movie => !!m && ok(m));
-  const trending = mockTrendingIds.map((id) => app.getMovie(id)).filter((m): m is Movie => !!m && ok(m));
+    .map((f) => {
+      const base = fromFeatured(f);
+      const live = info[base.id];
+      return live ? { ...live, title: f.ten, year: f.nam, country: f.quocGia, group: f.nhom } : base;
+    })
+    .filter(ok);
+  const trending = (trend.data ?? []).filter(ok);
 
   const tileW = Math.floor((Math.min(width, 600) - 32 - 20) / 3);
-  const meta = (m: Movie) => [m.year, m.country].filter(Boolean).join(' · ');
+  const meta = (m: Movie) => [m.year || '', m.country].filter(Boolean).join(' · ');
   const saved = (m: Movie) => (app.loggedIn && app.getItem(m.id) ? <SavedBadge /> : null);
 
   return (
@@ -65,7 +98,10 @@ export default function KhamPha() {
 
       <View style={{ gap: 10 }}>
         <SectionHead title={S.khamPha.thinhHanh} sub={S.khamPha.thinhHanhPhuDe} />
-        {trending.length === 0 ? <Empty /> : null}
+        {trend.stale ? <StaleNote style={{ marginHorizontal: 16 }} /> : null}
+        {trend.loading && !trend.data ? <Loading style={{ paddingHorizontal: 16 }} /> : null}
+        {trend.error ? <ErrorBox text={errorText(trend.error)} onRetry={trend.retry} style={{ marginHorizontal: 16 }} /> : null}
+        {trend.data && trending.length === 0 ? <Empty /> : null}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 10, rowGap: 16, paddingHorizontal: 16 }}>
           {trending.map((m) => (
             <MovieTile

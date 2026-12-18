@@ -7,7 +7,7 @@ export type ShelfFilter = Status | 'ghi_chu';
 
 // Thông tin một bộ phim. Bản thật sẽ lấy từ TMDB; ở bản thử giao diện là dữ liệu mẫu.
 export interface Movie {
-  id: string;
+  id: string; // phim TMDB: "tv-12345" (phim bộ) hoặc "movie-12345" (phim lẻ); phim tự thêm: "tu-them-…"
   tmdbId: number | null;
   title: string; // tên tiếng Việt
   orig: string; // tên gốc
@@ -69,6 +69,8 @@ export interface Account {
   name: string;
   email: string;
   shelf: Record<string, ShelfItem>;
+  // Bản chụp thông tin phim đã lưu vào tủ (tên, năm, poster…), để mất mạng vẫn hiện được
+  snapshots: Record<string, Movie>;
   customMovies: Movie[];
   notes: QuickNote[];
   settings: Settings;

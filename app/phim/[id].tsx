@@ -10,11 +10,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
 import { MovieTile } from '@/components/MovieTile';
-import { BackHeader, Btn, Card, Poster, ProgressBar, Stars, Toggle, Txt } from '@/components/ui';
+import { BackHeader, Btn, Card, ErrorBox, Loading, Poster, ProgressBar, StaleNote, Stars, Toggle, Txt } from '@/components/ui';
 import { S } from '@/constants/strings';
 import { colors, fonts } from '@/constants/theme';
 import { fmtNum, fmtScore, isValidTime } from '@/lib/format';
+import { errorText, youtubeSearchUrl } from '@/lib/tmdb';
 import type { Movie, ShelfItem, Status } from '@/lib/types';
+import { useMovieDetail } from '@/lib/useTmdb';
 import { totalOf, useApp } from '@/state/AppContext';
 
 const STATUS_BTNS: { key: Status; label: string }[] = [
@@ -37,15 +39,26 @@ export default function ChiTietPhim() {
   const app = useApp();
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const movie = id ? app.getMovie(id) : undefined;
+  // Phim tự thêm không có trên TMDB nên không cần hỏi mạng
+  const isManual = !id || id.startsWith('tu-them-');
+  const detail = useMovieDetail(id, !isManual);
+  // Trong lúc chờ TMDB, hiện ngay thông tin đã có trên máy (bản lưu trong tủ, hoặc từ danh sách vừa xem)
+  const local = id ? app.getMovie(id) : undefined;
+  const movie = detail.data?.movie ? { ...local, ...detail.data.movie } : local;
 
   if (!movie) {
     return (
       <View style={{ flex: 1 }}>
         <BackHeader title={S.chiTiet.tieuDe} />
-        <Txt size={14} color={colors.textSub} style={{ padding: 20 }}>
-          {S.chiTiet.khongTimThay}
-        </Txt>
+        {detail.loading ? (
+          <Loading style={{ padding: 20 }} />
+        ) : detail.error ? (
+          <ErrorBox text={errorText(detail.error)} onRetry={detail.retry} style={{ margin: 16 }} />
+        ) : (
+          <Txt size={14} color={colors.textSub} style={{ padding: 20 }}>
+            {S.chiTiet.khongTimThay}
+          </Txt>
+        )}
       </View>
     );
   }
@@ -54,15 +67,10 @@ export default function ChiTietPhim() {
   const isSeries = movie.kind === 'phim_bo';
   const total = totalOf(movie, item);
 
-  const similar = app.catalog
-    .filter((m) => m.id !== movie.id && !m.manual)
-    .map((m, i) => ({ m, i }))
-    .sort((a, b) => Number(b.m.country === movie.country) - Number(a.m.country === movie.country) || a.i - b.i)
-    .slice(0, 5)
-    .map((x) => x.m);
+  const similar = detail.data?.similar ?? [];
 
   const pickStatus = (k: Status) => (app.loggedIn ? app.setStatus(movie.id, k) : app.openInvite('save', movie.id, k));
-  const trailer = `https://www.youtube.com/results?search_query=${encodeURIComponent(`${movie.en || movie.title} trailer`)}`;
+  const trailer = detail.data?.trailerUrl ?? youtubeSearchUrl(movie);
 
   return (
     <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
@@ -72,6 +80,10 @@ export default function ChiTietPhim() {
         contentContainerStyle={{ padding: 16, paddingBottom: 32 + insets.bottom, gap: 20 }}
         keyboardShouldPersistTaps="handled"
       >
+        {detail.stale ? <StaleNote /> : null}
+        {detail.error && !detail.data ? (
+          <ErrorBox text={errorText(detail.error)} onRetry={detail.retry} />
+        ) : null}
         <View style={{ flexDirection: 'row', gap: 16 }}>
           <Poster movie={movie} width={120} height={180} radius={10} font={28} />
           <View style={{ flex: 1, minWidth: 0, gap: 5 }}>
@@ -93,14 +105,14 @@ export default function ChiTietPhim() {
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
                 <Icon name="star" size={16} color={colors.amber} />
                 <Txt size={14} w="bold">
-                  {movie.score != null ? fmtScore(movie.score) : '—'}
+                  {movie.score ? fmtScore(movie.score) : '—'}
                 </Txt>
                 <Txt size={12} w="medium" color={colors.textSub}>
                   {S.chiTiet.tmdb}
                 </Txt>
               </View>
               <Txt size={13} color={colors.textSoft}>
-                {isSeries ? S.chung.soTap(total) : S.chung.phimLe}
+                {isSeries ? (total ? S.chung.soTap(total) : S.chung.phimBo) : S.chung.phimLe}
               </Txt>
             </View>
             <View style={{ flex: 1 }} />
@@ -148,10 +160,12 @@ export default function ChiTietPhim() {
 
         {item ? <MySection movie={movie} item={item} /> : null}
 
+        {isManual || (!detail.loading && similar.length === 0) ? null : (
         <View style={{ gap: 12 }}>
           <Txt size={18} w="bold">
             {S.chiTiet.phimTuongTu}
           </Txt>
+          {detail.loading && similar.length === 0 ? <Loading /> : null}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12 }}>
             {similar.map((m) => (
               <MovieTile
@@ -166,6 +180,7 @@ export default function ChiTietPhim() {
             ))}
           </ScrollView>
         </View>
+        )}
       </ScrollView>
     </KeyboardAvoidingView>
   );

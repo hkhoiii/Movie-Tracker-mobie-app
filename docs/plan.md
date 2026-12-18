@@ -158,7 +158,7 @@ Nằm trong file `constants/featuredMovies.ts`, bạn tự sửa được. Mỗi
 
 | Thông tin | Ví dụ | Ghi chú |
 |---|---|---|
-| Mã TMDB | `61886` | Để lấy poster và chi tiết khi có mạng |
+| Mã TMDB | `63011` | Để lấy poster và chi tiết khi có mạng |
 | Loại | `phim_bo` hoặc `phim_le` | TMDB tách hai loại này riêng, nên phải ghi rõ |
 | Nhóm lọc | `phim_bo` / `hoat_hinh_3d` / `phim_le` | Để nút lọc vẫn chạy khi mất mạng |
 | Tên, năm | "Hoa Thiên Cốt", 2015 | Hiện ngay cả khi không có mạng |
