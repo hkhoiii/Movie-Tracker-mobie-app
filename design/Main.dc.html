@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Movie Tracker – Tủ phim</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#0B1020}
+a{color:#22D3EE}a:hover{color:#67E8F9}
+button,input,textarea{font-family:inherit}
+button{cursor:pointer}
+input::placeholder,textarea::placeholder{color:#7D89A8}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.hs{scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div style="width: 390px; height: {{rootH}}; position: relative; overflow: hidden; background: #0B1020; color: #E6EBF5; font-family: 'Be Vietnam Pro', system-ui, sans-serif; display: flex; flex-direction: column">
+
+<main style="flex: 1; min-height: 0; overflow-y: auto">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; padding-bottom: 24px">
+<header style="padding: 20px 20px 4px; display: flex; flex-direction: column; gap: 4px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Khám phá</h1>
+<span style="font-size: 13px; color: #9AA6C2">Phim chọn sẵn và phim đang được quan tâm</span>
+</header>
+<div class="hs" style="display: flex; gap: 8px; overflow-x: auto; padding: 12px 16px 16px">
+<sc-for list="{{homeChips}}" as="c" hint-placeholder-count="4">
+<button aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="flex: none; height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font-size: 13px; font-weight: 600">{{c.label}}</button>
+</sc-for>
+</div>
+<section style="display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px">
+<div style="padding: 0 16px; display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Gợi ý của Movie Tracker</h2>
+<span style="font-size: 12px; color: #9AA6C2">Danh sách chọn sẵn, vẫn xem được khi mất mạng</span>
+</div>
+<sc-if value="{{featEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 0 16px; font-size: 13px; color: #9AA6C2">Chưa có phim phù hợp.</p></sc-if>
+<div class="hs" onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerLeave="{{dragEnd}}" style="display: flex; gap: 12px; overflow-x: auto; padding: 0 16px; cursor: grab; user-select: none; touch-action: pan-x">
+<sc-for list="{{homeFeat}}" as="f" hint-placeholder-count="6">
+<button onClick="{{f.open}}" style="flex: none; width: 112px; display: flex; flex-direction: column; gap: 6px; padding: 0; background: none; border: none; text-align: left; color: #E6EBF5">
+<span style="position: relative; width: 112px; height: 168px; border-radius: 8px; background: {{f.color}}; color: #F3F5FA; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center; pointer-events: none">{{f.ini}}
+<sc-if value="{{f.saved}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 12px; background: #22D3EE; color: #062A33; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Đã có trong tủ</span></span></sc-if>
+</span>
+<span style="font-size: 12.5px; font-weight: 600; line-height: 1.3; pointer-events: none">{{f.title}}</span>
+<span style="font-size: 11px; color: #9AA6C2; pointer-events: none">{{f.meta}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+<section style="display: flex; flex-direction: column; gap: 10px">
+<div style="padding: 0 16px; display: flex; flex-direction: column; gap: 2px">
+<h2 style="margin: 0; font-size: 17px; font-weight: 700">Thịnh hành</h2>
+<span style="font-size: 12px; color: #9AA6C2">Cập nhật mỗi ngày từ TMDB</span>
+</div>
+<sc-if value="{{trendEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 0 16px; font-size: 13px; color: #9AA6C2">Chưa có phim phù hợp.</p></sc-if>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; padding: 0 16px">
+<sc-for list="{{homeGrid}}" as="g" hint-placeholder-count="6">
+<button onClick="{{g.open}}" style="min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 0; background: none; border: none; text-align: left; color: #E6EBF5">
+<span style="position: relative; width: 100%; aspect-ratio: 2 / 3; border-radius: 8px; background: {{g.color}}; color: #F3F5FA; font-size: 20px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{g.ini}}
+<span style="position: absolute; left: 6px; top: 6px; display: flex; align-items: center; gap: 3px; padding: 2px 6px; border-radius: 6px; background: rgba(11,16,32,0.82); font-size: 11px; font-weight: 700; color: #FBBF24"><svg width="11" height="11" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>{{g.score}}</span>
+<sc-if value="{{g.saved}}" hint-placeholder-val="{{ false }}"><span style="position: absolute; right: 6px; top: 6px; width: 24px; height: 24px; border-radius: 12px; background: #22D3EE; color: #062A33; display: flex; align-items: center; justify-content: center"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg><span class="sr">Đã có trong tủ</span></span></sc-if>
+</span>
+<span style="font-size: 12.5px; font-weight: 600; line-height: 1.3">{{g.title}}</span>
+<span style="font-size: 11px; color: #9AA6C2">{{g.meta}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+<p style="margin: 20px 16px 0; font-size: 11px; color: #9AA6C2; text-align: center">Dữ liệu phim do TMDB cung cấp.</p>
+</div>
+</sc-if>
+
+<sc-if value="{{isProfile}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 12px 16px 16px">
+<header style="display: flex; align-items: center; gap: 4px; margin-left: -8px">
+<button onClick="{{goSettings}}" aria-label="Cài đặt" style="flex: none; width: 44px; height: 44px; border: none; border-radius: 22px; background: none; color: #E6EBF5; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg></button>
+<h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em">{{userName}}</h1>
+</header>
+<div style="display: flex; align-items: center; gap: 14px">
+<span style="flex: none; width: 60px; height: 60px; border-radius: 30px; background: #22D3EE; color: #062A33; font-size: 22px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{userIni}}</span>
+<span style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 14px; color: #C9D2E6">ban@example.com</span>
+<span style="display: flex; align-items: center; gap: 5px; font-size: 12px; color: #9AA6C2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Đã đồng bộ lúc 20:15</span>
+</span>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isShelf}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; padding-bottom: 24px">
+<header style="padding: 20px 20px 12px; display: flex; align-items: center; justify-content: space-between">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Tủ phim</h1>
+<span style="font-size: 12px; color: #9AA6C2">{{syncShort}}</span>
+</header>
+<div class="hs" ref="{{chipRowRef}}" onPointerDown="{{dragStart}}" onPointerMove="{{dragMove}}" onPointerUp="{{dragEnd}}" onPointerLeave="{{dragEnd}}" style="display: flex; gap: 8px; overflow-x: auto; padding: 0 16px 16px; cursor: grab; user-select: none; touch-action: pan-x">
+<sc-for list="{{chips}}" as="c" hint-placeholder-count="5">
+<button aria-pressed="{{c.pressed}}" onClick="{{c.pick}}" style="flex: none; height: 40px; padding: 0 14px; border-radius: 20px; border: 1px solid {{c.bd}}; background: {{c.bg}}; color: {{c.fg}}; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px">{{c.label}}<span style="font-weight: 500; opacity: 0.8">{{c.count}}</span></button>
+</sc-for>
+</div>
+
+<sc-if value="{{notNotes}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 0 16px">
+<sc-for list="{{shelf}}" as="m" hint-placeholder-count="3">
+<div style="display: flex; gap: 12px; padding: 12px; background: #141B2F; border-radius: 14px">
+<button onClick="{{m.open}}" aria-label="Mở {{m.title}}" style="flex: none; width: 64px; height: 96px; border: none; border-radius: 8px; background: {{m.color}}; color: #F3F5FA; font-size: 17px; font-weight: 700; padding: 0">{{m.ini}}</button>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px">
+<div style="display: flex; align-items: flex-start; gap: 8px">
+<button onClick="{{m.open}}" style="flex: 1; min-width: 0; text-align: left; background: none; border: none; padding: 0; color: #E6EBF5">
+<span style="display: block; font-size: 15px; font-weight: 600; line-height: 1.3">{{m.title}}</span>
+<span style="display: block; font-size: 12px; color: #9AA6C2; margin-top: 2px">{{m.meta}}</span>
+</button>
+<sc-if value="{{m.isNew}}" hint-placeholder-val="{{ false }}"><span style="flex: none; font-size: 11px; font-weight: 700; color: #1A1203; background: #FBBF24; padding: 4px 8px; border-radius: 6px">Tập mới</span></sc-if>
+</div>
+<sc-if value="{{m.showProgress}}" hint-placeholder-val="{{ true }}">
+<div style="margin-top: auto; display: flex; align-items: flex-end; gap: 10px">
+<div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 13px; color: #9AA6C2"><b style="color: #E6EBF5; font-size: 15px">{{m.ep}}</b>/{{m.totalShow}}</span>
+<div style="height: 6px; border-radius: 3px; background: #243052; overflow: hidden"><div style="height: 6px; width: {{m.pct}}; background: #22D3EE; border-radius: 3px"></div></div>
+</div>
+<button onClick="{{m.plus}}" style="flex: none; height: 44px; padding: 0 14px; border-radius: 12px; border: none; background: #22D3EE; color: #062A33; font-size: 14px; font-weight: 700">+1 tập</button>
+</div>
+</sc-if>
+<sc-if value="{{m.showBy}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #9AA6C2; line-height: 1.4">“{{m.by}}”</span></sc-if>
+<sc-if value="{{m.hasRating}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 6px">
+<span style="display: flex; gap: 2px" aria-hidden="true">
+<sc-for list="{{m.stars}}" as="st" hint-placeholder-count="5">
+<span style="position: relative; display: block; width: 14px; height: 14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="#33405F" style="position: absolute; left: 0; top: 0"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg><span style="position: absolute; left: 0; top: 0; height: 14px; width: {{st.w}}; overflow: hidden"><svg width="14" height="14" viewBox="0 0 24 24" fill="#FBBF24" style="display: block"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg></span></span>
+</sc-for>
+</span>
+<span style="font-size: 12px; color: #C9D2E6">{{m.ratingText}} sao</span>
+</div>
+</sc-if>
+<sc-if value="{{m.isDropped}}" hint-placeholder-val="{{ false }}"><span style="font-size: 12px; color: #9AA6C2">Dừng ở tập {{m.ep}}/{{m.totalShow}}</span></sc-if>
+</div>
+</div>
+</sc-for>
+<sc-if value="{{shelfEmpty}}" hint-placeholder-val="{{ false }}"><p style="margin: 24px 4px; font-size: 14px; color: #9AA6C2; text-align: center">Chưa có phim nào ở mục này.</p></sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isNotes}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding: 0 16px">
+<p style="margin: 0 4px 4px; font-size: 13px; color: #9AA6C2; line-height: 1.5">Phim chưa rõ tên. Mở ghi chú và bấm “Tìm và gắn phim” khi đã biết tên.</p>
+<sc-for list="{{notes}}" as="n" hint-placeholder-count="2">
+<button onClick="{{n.open}}" style="display: flex; gap: 12px; padding: 14px; background: #141B2F; border: none; border-radius: 14px; text-align: left; color: #E6EBF5">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; margin-top: 2px"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h5"></path></svg>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 14px; line-height: 1.45">{{n.text}}</span>
+<sc-if value="{{n.hasLink}}" hint-placeholder-val="{{ true }}"><span style="font-size: 12px; color: #22D3EE; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{n.link}}</span></sc-if>
+<span style="font-size: 12px; color: #9AA6C2">{{n.date}}</span>
+</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+</div>
+</sc-if>
+
+<sc-if value="{{isSearch}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column">
+<header style="padding: 20px 20px 12px"><h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Tìm kiếm</h1></header>
+<div style="padding: 0 16px 12px">
+<label for="q" class="sr">Tên phim</label>
+<div style="display: flex; align-items: center; gap: 10px; height: 48px; padding: 0 6px 0 14px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#9AA6C2" stroke-width="1.75" stroke-linecap="round" aria-hidden="true" style="flex: none"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>
+<input id="q" type="search" value="{{q}}" onChange="{{onQ}}" placeholder="Tên tiếng Việt, tiếng Anh hoặc tên gốc" style="flex: 1; min-width: 0; height: 44px; background: none; border: none; outline: none; color: #E6EBF5; font-size: 15px">
+<sc-if value="{{hasQ}}" hint-placeholder-val="{{ true }}"><button onClick="{{clearQ}}" aria-label="Xóa chữ đã gõ" style="flex: none; width: 36px; height: 36px; border: none; border-radius: 18px; background: #1B2440; color: #C9D2E6; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg></button></sc-if>
+</div>
+</div>
+<div style="padding: 4px 20px 8px; font-size: 12px; color: #9AA6C2">{{resultLabel}}</div>
+<sc-for list="{{results}}" as="r" hint-placeholder-count="4">
+<button onClick="{{r.open}}" style="display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px 20px; background: none; border: none; border-bottom: 1px solid #18203A; text-align: left; color: #E6EBF5">
+<span style="flex: none; width: 48px; height: 72px; border-radius: 6px; background: {{r.color}}; color: #F3F5FA; font-size: 13px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{r.ini}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: 15px; font-weight: 600">{{r.title}}</span>
+<span style="font-size: 12px; color: #9AA6C2">{{r.sub}}</span>
+<span style="font-size: 12px; color: #C9D2E6">{{r.line2}}</span>
+</span>
+<sc-if value="{{r.saved}}" hint-placeholder-val="{{ false }}"><span style="flex: none; display: flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #22D3EE"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Trong tủ</span></sc-if>
+</button>
+</sc-for>
+<div style="margin: 16px 16px 24px; padding: 14px 16px; border: 1px dashed #33416B; border-radius: 12px; display: flex; align-items: center; justify-content: space-between; gap: 12px">
+<span style="font-size: 14px; color: #C9D2E6">Không thấy phim?</span>
+<button onClick="{{openAdd}}" style="height: 44px; padding: 0 16px; border: 1px solid #22D3EE; background: none; color: #22D3EE; border-radius: 12px; font-size: 14px; font-weight: 600">Tự thêm →</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isProfile}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; padding-bottom: 16px">
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 0 16px 20px">
+<div style="background: #141B2F; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #9AA6C2">Phim đã xem năm 2026</span><span style="font-size: 30px; font-weight: 700; color: #22D3EE">{{stats.films}}</span></div>
+<div style="background: #141B2F; border-radius: 14px; padding: 14px 16px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #9AA6C2">Tập đã xem năm 2026</span><span style="font-size: 30px; font-weight: 700; color: #22D3EE">{{stats.eps}}</span></div>
+</div>
+<section style="display: flex; flex-direction: column; gap: 12px; padding: 0 16px 24px">
+<h2 style="margin: 0 4px; font-size: 12px; font-weight: 600; color: #9AA6C2; letter-spacing: 0.06em; text-transform: uppercase">Phim tâm đắc</h2>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{favorites}}" as="fv" hint-placeholder-count="4">
+<button onClick="{{fv.open}}" style="min-width: 0; display: flex; flex-direction: column; gap: 6px; padding: 0; background: none; border: none; text-align: left; color: #E6EBF5">
+<span style="width: 100%; aspect-ratio: 2 / 3; border-radius: 8px; background: {{fv.color}}; color: #F3F5FA; font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{fv.ini}}</span>
+<span style="font-size: 12px; font-weight: 600; line-height: 1.3">{{fv.title}}</span>
+<span style="display: flex; align-items: center; gap: 3px; font-size: 11px; color: #FBBF24"><svg width="11" height="11" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>{{fv.ratingText}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+<h2 style="margin: 0 20px 4px; font-size: 12px; font-weight: 600; color: #9AA6C2; letter-spacing: 0.06em; text-transform: uppercase">Nhật ký · Mới nhất</h2>
+<sc-for list="{{diary}}" as="e" hint-placeholder-count="3">
+<button onClick="{{e.open}}" style="display: flex; gap: 14px; width: 100%; padding: 14px 20px; background: none; border: none; border-bottom: 1px solid #18203A; text-align: left; color: #E6EBF5">
+<span style="flex: none; width: 34px; display: flex; flex-direction: column; align-items: center"><span style="font-size: 22px; font-weight: 700; line-height: 1.1">{{e.day}}</span><span style="font-size: 11px; color: #9AA6C2">{{e.mon}}</span></span>
+<span style="flex: none; width: 44px; height: 66px; border-radius: 5px; background: {{e.color}}; color: #F3F5FA; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{e.ini}}</span>
+<span style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<span style="font-size: 15px; font-weight: 600">{{e.title}}</span>
+<span style="display: flex; align-items: center; gap: 6px">
+<span style="display: flex; gap: 2px" aria-hidden="true">
+<sc-for list="{{e.stars}}" as="st" hint-placeholder-count="5">
+<span style="position: relative; display: block; width: 14px; height: 14px"><svg width="14" height="14" viewBox="0 0 24 24" fill="#33405F" style="position: absolute; left: 0; top: 0"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg><span style="position: absolute; left: 0; top: 0; height: 14px; width: {{st.w}}; overflow: hidden"><svg width="14" height="14" viewBox="0 0 24 24" fill="#FBBF24" style="display: block"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg></span></span>
+</sc-for>
+</span>
+<span style="font-size: 12px; color: #C9D2E6">{{e.ratingText}}</span>
+<sc-if value="{{e.dropped}}" hint-placeholder-val="{{ false }}"><span style="font-size: 11px; font-weight: 600; color: #FDBA74; border: 1px solid #7C4A1E; border-radius: 6px; padding: 1px 6px">Bỏ dở</span></sc-if>
+</span>
+<sc-if value="{{e.hasReview}}" hint-placeholder-val="{{ true }}"><span style="font-size: 13px; line-height: 1.5; color: #C9D2E6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden">{{e.review}}</span></sc-if>
+</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{isSettings}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 22px; padding-bottom: 24px">
+<header style="padding: 12px 16px 0 8px; display: flex; align-items: center; gap: 4px"><button onClick="{{goProfile}}" aria-label="Quay lại hồ sơ" style="flex: none; width: 44px; height: 44px; border: none; background: none; color: #E6EBF5; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button><h1 style="margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.01em">Cài đặt</h1></header>
+<section style="padding: 0 16px">
+<h2 style="margin: 0 4px 8px; font-size: 12px; font-weight: 600; color: #9AA6C2; letter-spacing: 0.06em; text-transform: uppercase">Thông báo</h2>
+<div style="background: #141B2F; border-radius: 14px">
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid #1E2843">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span id="lbNotif" style="font-size: 15px; font-weight: 500">Thông báo tập mới</span><span style="font-size: 12px; color: #9AA6C2; line-height: 1.4">Báo khi phim đang xem có tập mới</span></span>
+<button role="switch" aria-checked="{{sw.notif}}" aria-labelledby="lbNotif" onClick="{{toggleNotif}}" style="flex: none; position: relative; width: 52px; height: 32px; border-radius: 16px; border: none; padding: 0; background: {{sw.notifBg}}"><span style="position: absolute; top: 4px; left: {{sw.notifX}}; width: 24px; height: 24px; border-radius: 12px; background: #F3F5FA"></span></button>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 14px 16px">
+<span style="flex: 1; display: flex; flex-direction: column; gap: 3px"><span id="lbBg" style="font-size: 15px; font-weight: 500">Kiểm tra tập mới khi chạy ngầm</span><span style="font-size: 12px; color: #9AA6C2; line-height: 1.4">Điện thoại tự kiểm tra vài tiếng một lần. Tắt để tiết kiệm pin.</span></span>
+<button role="switch" aria-checked="{{sw.bg}}" aria-labelledby="lbBg" onClick="{{toggleBg}}" style="flex: none; position: relative; width: 52px; height: 32px; border-radius: 16px; border: none; padding: 0; background: {{sw.bgBg}}"><span style="position: absolute; top: 4px; left: {{sw.bgX}}; width: 24px; height: 24px; border-radius: 12px; background: #F3F5FA"></span></button>
+</div>
+</div>
+</section>
+<section style="padding: 0 16px">
+<h2 style="margin: 0 4px 8px; font-size: 12px; font-weight: 600; color: #9AA6C2; letter-spacing: 0.06em; text-transform: uppercase">Tài khoản</h2>
+<sc-if value="{{loggedIn}}" hint-placeholder-val="{{ true }}">
+<div style="background: #141B2F; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="flex: none; width: 44px; height: 44px; border-radius: 22px; background: #22D3EE; color: #062A33; font-size: 16px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{userIni}}</span>
+<span style="display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 600">{{userName}}</span><span style="font-size: 13px; color: #C9D2E6">ban@example.com</span><span style="display: flex; align-items: center; gap: 5px; font-size: 12px; color: #9AA6C2"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Đã đồng bộ lúc 20:15</span></span>
+</div>
+<button onClick="{{logout}}" style="height: 44px; border-radius: 12px; border: 1px solid #2A3658; background: none; color: #E6EBF5; font-size: 14px; font-weight: 600">Đăng xuất</button>
+</div>
+</sc-if>
+<sc-if value="{{loggedOut}}" hint-placeholder-val="{{ false }}">
+<div style="background: #141B2F; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 14px">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #C9D2E6">Đăng nhập để lưu tủ phim, theo dõi tập và ghi nhật ký trên mọi máy.</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{openLogin}}" style="height: 44px; border-radius: 12px; border: none; background: #22D3EE; color: #062A33; font-size: 14px; font-weight: 700">Đăng nhập</button>
+<button onClick="{{openRegister}}" style="height: 44px; border-radius: 12px; border: 1px solid #22D3EE; background: none; color: #22D3EE; font-size: 14px; font-weight: 600">Đăng ký</button>
+</div>
+</div>
+</sc-if>
+</section>
+<section style="padding: 0 16px">
+<h2 style="margin: 0 4px 8px; font-size: 12px; font-weight: 600; color: #9AA6C2; letter-spacing: 0.06em; text-transform: uppercase">Giới thiệu</h2>
+<div style="background: #141B2F; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 15px; font-weight: 600">Movie Tracker <span style="font-weight: 400; color: #9AA6C2; font-size: 13px">· phiên bản 1.0</span></span>
+<p style="margin: 0; font-size: 13px; line-height: 1.55; color: #C9D2E6">Sổ tay giúp bạn nhớ, chọn và theo dõi phim xem ở bất kỳ đâu. Ứng dụng không phát phim.</p>
+<p style="margin: 0; font-size: 12px; line-height: 1.55; color: #9AA6C2">Dữ liệu phim do TMDB cung cấp. Ứng dụng này dùng TMDB API nhưng không được TMDB xác nhận hay chứng nhận.</p>
+</div>
+</section>
+</div>
+</sc-if>
+</main>
+
+<sc-if value="{{loggedOut}}" hint-placeholder-val="{{ true }}">
+<nav aria-label="Điều hướng chính" style="flex: none; height: 64px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; background: #0E1428; border-top: 1px solid #1E2843">
+<button onClick="{{openLogin}}" aria-label="Tài khoản: đăng nhập hoặc đăng ký" style="justify-self: center; width: 64px; height: 44px; border: none; border-radius: 22px; background: transparent; color: #9AA6C2; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="8" r="3.5"></circle><path d="M3.5 20a6.5 6.5 0 0 1 9.5-5.8"></path><rect x="15" y="15.5" width="6.5" height="5" rx="1"></rect><path d="M16.4 15.5v-1.3a1.85 1.85 0 0 1 3.7 0v1.3"></path></svg></button>
+<button onClick="{{goHome}}" aria-label="Khám phá" aria-current="{{tc.homeCur}}" style="justify-self: center; width: 64px; height: 44px; border: none; border-radius: 22px; background: {{tc.homeBg}}; color: {{tc.home}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="11" height="16" rx="2" fill="{{tc.homeFill}}"></rect><path d="M17 6.5v11M21 8.5v7" stroke-width="2.4"></path></svg></button>
+<button onClick="{{goSearch}}" aria-label="Tìm kiếm" aria-current="{{tc.searchCur}}" style="justify-self: center; width: 64px; height: 44px; border: none; border-radius: 22px; background: {{tc.searchBg}}; color: {{tc.search}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+</nav>
+</sc-if>
+<sc-if value="{{loggedIn}}" hint-placeholder-val="{{ false }}">
+<nav aria-label="Điều hướng chính" style="flex: none; height: 64px; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center; background: #0E1428; border-top: 1px solid #1E2843">
+<button onClick="{{goHome}}" aria-label="Khám phá" aria-current="{{tc.homeCur}}" style="justify-self: center; width: 60px; height: 44px; border: none; border-radius: 22px; background: {{tc.homeBg}}; color: {{tc.home}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4" width="11" height="16" rx="2" fill="{{tc.homeFill}}"></rect><path d="M17 6.5v11M21 8.5v7" stroke-width="2.4"></path></svg></button>
+<button onClick="{{goSearch}}" aria-label="Tìm kiếm" aria-current="{{tc.searchCur}}" style="justify-self: center; width: 60px; height: 44px; border: none; border-radius: 22px; background: {{tc.searchBg}}; color: {{tc.search}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></button>
+<button onClick="{{toggleFab}}" aria-label="{{fabLabel}}" aria-expanded="{{fabExpanded}}" style="justify-self: center; width: 60px; height: 44px; border: none; border-radius: 22px; background: {{fabBg}}; color: #22D3EE; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" style="transform: rotate({{fabRot}})"><circle cx="12" cy="12" r="9"></circle><path d="M12 8v8M8 12h8"></path></svg></button>
+<button onClick="{{goShelf}}" aria-label="Tủ phim" aria-current="{{tc.shelfCur}}" style="justify-self: center; width: 60px; height: 44px; border: none; border-radius: 22px; background: {{tc.shelfBg}}; color: {{tc.shelf}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 3v18M16 3v18M4 8h4M4 16h4M16 8h4M16 16h4"></path></svg></button>
+<button onClick="{{goProfile}}" aria-label="Hồ sơ" aria-current="{{tc.profileCur}}" style="justify-self: center; width: 60px; height: 44px; border: none; border-radius: 22px; background: {{tc.profileBg}}; color: {{tc.profile}}; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="{{tc.profileFill}}"></circle><path d="M4 21a8 8 0 0 1 16 0z" fill="{{tc.profileFill}}"></path></svg></button>
+</nav>
+</sc-if>
+
+<sc-if value="{{showFabMenu}}" hint-placeholder-val="{{ false }}">
+<button onClick="{{toggleFab}}" aria-label="Đóng menu" style="position: absolute; left: 0; top: 0; right: 0; bottom: 64px; background: rgba(4,7,16,0.6); border: none; z-index: 8"></button>
+<div style="position: absolute; left: 0; right: 0; bottom: 76px; z-index: 9; display: flex; flex-direction: column; gap: 10px; align-items: center">
+<button onClick="{{newNote}}" style="height: 48px; padding: 0 18px; border-radius: 24px; border: none; background: #1B2440; color: #E6EBF5; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"></path><path d="M9 12h7M9 16h5"></path></svg>Ghi chú nhanh</button>
+<button onClick="{{openAdd}}" style="height: 48px; padding: 0 18px; border-radius: 24px; border: none; background: #1B2440; color: #E6EBF5; font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 10px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M12 9v6M9 12h6"></path></svg>Tự thêm phim</button>
+</div>
+</sc-if>
+
+<sc-if value="{{isDetail}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5; background: #0B1020; display: flex; flex-direction: column">
+<div style="flex: none; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid #18203A">
+<button onClick="{{back}}" aria-label="Quay lại" style="flex: none; width: 44px; height: 44px; border: none; background: none; color: #E6EBF5; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="font-size: 16px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">Chi tiết phim</span>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 16px 16px 32px; display: flex; flex-direction: column; gap: 20px">
+<div style="display: flex; gap: 16px">
+<div style="flex: none; width: 120px; height: 180px; border-radius: 10px; background: {{d.color}}; color: #F3F5FA; font-size: 28px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{d.ini}}</div>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 5px">
+<h1 style="margin: 0; font-size: 21px; font-weight: 700; line-height: 1.25">{{d.title}}</h1>
+<span style="font-size: 13px; color: #9AA6C2">{{d.orig}}</span>
+<span style="font-size: 13px; color: #C9D2E6">{{d.yearCountry}}</span>
+<span style="font-size: 12px; color: #9AA6C2">{{d.genres}}</span>
+<span style="display: flex; align-items: center; gap: 12px; margin-top: 2px">
+<span style="display: flex; align-items: center; gap: 4px; font-size: 14px; font-weight: 700"><svg width="16" height="16" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>{{d.scoreText}}<span style="font-size: 12px; font-weight: 500; color: #9AA6C2">TMDB</span></span>
+<span style="font-size: 13px; color: #C9D2E6">{{d.totalLine}}</span>
+</span>
+<a href="{{d.trailer}}" target="_blank" rel="noopener" style="margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 14px; border-radius: 10px; background: #1B2440; color: #E6EBF5; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="#22D3EE" aria-hidden="true"><path d="M8 5l11 7-11 7z"></path></svg>Xem trailer</a>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600; color: #9AA6C2">{{d.saveLabel}}</span>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px">
+<sc-for list="{{d.statusBtns}}" as="b" hint-placeholder-count="4">
+<button onClick="{{b.pick}}" aria-pressed="{{b.pressed}}" style="height: 44px; padding: 0 2px; border-radius: 10px; border: 1px solid {{b.bd}}; background: {{b.bg}}; color: {{b.fg}}; font-size: 12.5px; font-weight: 600">{{b.label}}</button>
+</sc-for>
+</div>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6; color: #C9D2E6">{{d.overview}}</p>
+<sc-if value="{{d.hasCast}}" hint-placeholder-val="{{ true }}"><div style="display: flex; flex-direction: column; gap: 4px"><span style="font-size: 12px; color: #9AA6C2">Diễn viên chính</span><span style="font-size: 14px">{{d.cast}}</span></div></sc-if>
+
+<sc-if value="{{d.saved}}" hint-placeholder-val="{{ true }}">
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Của tôi</h2>
+<sc-if value="{{d.isSeries}}" hint-placeholder-val="{{ true }}">
+<div style="background: #141B2F; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<div style="display: flex; align-items: baseline; justify-content: space-between"><span style="font-size: 13px; color: #9AA6C2">Tiến độ</span><span style="font-size: 14px; color: #9AA6C2"><b style="font-size: 18px; color: #E6EBF5">{{d.ep}}</b> / {{d.totalShow}} tập</span></div>
+<div style="height: 8px; border-radius: 4px; background: #243052; overflow: hidden"><div style="height: 8px; width: {{d.pct}}; background: #22D3EE; border-radius: 4px"></div></div>
+<div style="display: flex; gap: 8px">
+<button onClick="{{d.minus}}" aria-label="Lùi 1 tập" style="flex: none; width: 56px; height: 44px; border-radius: 10px; border: 1px solid #2A3658; background: none; color: #E6EBF5; font-size: 16px; font-weight: 600">−1</button>
+<label for="ep" class="sr">Tập đang xem</label>
+<input id="ep" type="number" inputmode="numeric" value="{{d.ep}}" onChange="{{d.onEp}}" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; text-align: center; background: #0B1020; border: 1px solid #2A3658; border-radius: 10px; color: #E6EBF5; font-size: 16px; font-weight: 600">
+<button onClick="{{d.plusD}}" aria-label="Thêm 1 tập" style="flex: none; width: 56px; height: 44px; border-radius: 10px; border: none; background: #22D3EE; color: #062A33; font-size: 16px; font-weight: 700">+1</button>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+<span style="font-size: 12px; color: #9AA6C2; line-height: 1.4">{{d.totalNote}}</span>
+<button onClick="{{toggleEditTotal}}" style="flex: none; height: 36px; padding: 0 12px; border-radius: 8px; border: 1px solid #2A3658; background: none; color: #22D3EE; font-size: 13px; font-weight: 600">Sửa số tập</button>
+</div>
+<sc-if value="{{editTotal}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<label for="tot" style="font-size: 13px; color: #C9D2E6; flex: 1">Tổng số tập đúng</label>
+<input id="tot" type="number" inputmode="numeric" defaultValue="{{d.totalShow}}" onChange="{{d.onTotal}}" style="width: 88px; height: 44px; box-sizing: border-box; text-align: center; background: #0B1020; border: 1px solid #22D3EE; border-radius: 10px; color: #E6EBF5; font-size: 16px; font-weight: 600">
+<button onClick="{{toggleEditTotal}}" style="height: 44px; padding: 0 14px; border-radius: 10px; border: none; background: #22D3EE; color: #062A33; font-size: 14px; font-weight: 700">Xong</button>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<div style="background: #141B2F; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #9AA6C2">Xem ở đâu</span>
+<label for="wn" class="sr">Tên nơi xem</label>
+<input id="wn" defaultValue="{{d.where}}" placeholder="Tên trang web hoặc ứng dụng" style="height: 44px; box-sizing: border-box; padding: 0 12px; background: #0B1020; border: 1px solid #2A3658; border-radius: 10px; color: #E6EBF5; font-size: 14px">
+<div style="display: flex; gap: 8px">
+<label for="wl" class="sr">Link nơi xem</label>
+<input id="wl" type="url" defaultValue="{{d.url}}" placeholder="Dán link vào đây" style="flex: 1; min-width: 0; height: 44px; box-sizing: border-box; padding: 0 12px; background: #0B1020; border: 1px solid #2A3658; border-radius: 10px; color: #C9D2E6; font-size: 13px">
+<a href="{{d.urlHref}}" target="_blank" rel="noopener" style="flex: none; height: 44px; padding: 0 12px; border-radius: 10px; background: #1B2440; color: #22D3EE; display: flex; align-items: center; gap: 6px; text-decoration: none; font-size: 13px; font-weight: 600"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"></path><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>Mở</a>
+</div>
+</div>
+<div style="background: #141B2F; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<label for="by" style="font-size: 13px; font-weight: 600; color: #9AA6C2">Ghi chú</label>
+<textarea id="by" rows="2" defaultValue="{{d.by}}" placeholder="Ví dụ: Lan bảo hay, thấy trên TikTok" style="box-sizing: border-box; padding: 10px 12px; background: #0B1020; border: 1px solid #2A3658; border-radius: 10px; color: #E6EBF5; font-size: 14px; line-height: 1.5; resize: none"></textarea>
+</div>
+<div style="background: #141B2F; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 12px">
+<span style="font-size: 13px; font-weight: 600; color: #9AA6C2">Lịch nhắc tập mới</span>
+<div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 5px">
+<sc-for list="{{days}}" as="dy" hint-placeholder-count="7">
+<button onClick="{{dy.toggle}}" aria-pressed="{{dy.pressed}}" style="height: 44px; padding: 0; border-radius: 10px; border: 1px solid {{dy.bd}}; background: {{dy.bg}}; color: {{dy.fg}}; font-size: 12px; font-weight: 600">{{dy.label}}</button>
+</sc-for>
+</div>
+<div style="display: flex; align-items: center; gap: 10px">
+<label for="tm" style="flex: 1; font-size: 14px">Giờ nhắc</label>
+<input id="tm" type="time" defaultValue="20:00" style="height: 44px; box-sizing: border-box; padding: 0 12px; background: #0B1020; border: 1px solid #2A3658; border-radius: 10px; color: #E6EBF5; font-size: 15px; color-scheme: dark">
+</div>
+<span style="font-size: 12px; color: #9AA6C2; line-height: 1.4">{{reminderText}}</span>
+</div>
+<div style="background: #141B2F; border-radius: 14px; padding: 16px; display: flex; flex-direction: column; gap: 10px">
+<span style="font-size: 13px; font-weight: 600; color: #9AA6C2">Đánh giá của tôi</span>
+<sc-if value="{{d.hasRating}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="display: flex; gap: 3px" aria-hidden="true">
+<sc-for list="{{d.ratingStars}}" as="st" hint-placeholder-count="5">
+<span style="position: relative; display: block; width: 22px; height: 22px"><svg width="22" height="22" viewBox="0 0 24 24" fill="#33405F" style="position: absolute; left: 0; top: 0"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg><span style="position: absolute; left: 0; top: 0; height: 22px; width: {{st.w}}; overflow: hidden"><svg width="22" height="22" viewBox="0 0 24 24" fill="#FBBF24" style="display: block"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg></span></span>
+</sc-for>
+</span>
+<span style="font-size: 14px; font-weight: 600">{{d.ratingText}}</span>
+</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #C9D2E6">{{d.review}}</p>
+</sc-if>
+<sc-if value="{{d.noRating}}" hint-placeholder-val="{{ true }}"><p style="margin: 0; font-size: 13px; color: #C9D2E6; line-height: 1.5">Chấm sao và ghi cảm nhận khi xem xong hoặc bỏ dở.</p></sc-if>
+<button onClick="{{d.rate}}" style="align-self: flex-start; height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid #2A3658; background: none; color: #22D3EE; font-size: 13px; font-weight: 600">{{d.rateLabel}}</button>
+</div>
+<button onClick="{{d.remove}}" style="height: 44px; border-radius: 12px; border: 1px solid #5A2A36; background: none; color: #F87171; font-size: 14px; font-weight: 600">Xóa khỏi tủ phim</button>
+</section>
+</sc-if>
+
+<section style="display: flex; flex-direction: column; gap: 12px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Phim tương tự</h2>
+<div class="hs" style="display: flex; gap: 12px; overflow-x: auto">
+<sc-for list="{{d.similar}}" as="sm" hint-placeholder-count="4">
+<button onClick="{{sm.open}}" style="flex: none; width: 96px; display: flex; flex-direction: column; gap: 6px; padding: 0; background: none; border: none; text-align: left; color: #E6EBF5">
+<span style="width: 96px; height: 144px; border-radius: 8px; background: {{sm.color}}; color: #F3F5FA; font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center">{{sm.ini}}</span>
+<span style="font-size: 12px; line-height: 1.35">{{sm.title}}</span>
+</button>
+</sc-for>
+</div>
+</section>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isNote}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5; background: #0B1020; display: flex; flex-direction: column">
+<div style="flex: none; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid #18203A">
+<button onClick="{{back}}" aria-label="Quay lại" style="flex: none; width: 44px; height: 44px; border: none; background: none; color: #E6EBF5; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="font-size: 16px; font-weight: 600">{{noteTitle}}</span>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 16px">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9AA6C2">{{noteHint}}</p>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="nd" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Mô tả phim</label>
+<textarea id="nd" rows="5" value="{{noteDraft}}" onChange="{{onNoteDraft}}" placeholder="Ví dụ: phim Trung, nữ chính làm thầy thuốc…" style="box-sizing: border-box; padding: 12px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 15px; line-height: 1.5; resize: none"></textarea>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="nl" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Link TikTok / Facebook</label>
+<input id="nl" type="url" value="{{linkDraft}}" onChange="{{onLinkDraft}}" placeholder="Dán link video vào đây" style="height: 48px; box-sizing: border-box; padding: 0 12px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 14px">
+</div>
+<button onClick="{{saveNote}}" style="height: 48px; border-radius: 12px; border: none; background: #22D3EE; color: #062A33; font-size: 15px; font-weight: 700">Lưu ghi chú</button>
+<sc-if value="{{noteExisting}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 10px; padding-top: 4px; border-top: 1px solid #18203A">
+<p style="margin: 8px 0 0; font-size: 13px; line-height: 1.5; color: #9AA6C2">Đã biết tên phim? Tìm rồi gắn vào tủ, nội dung này sẽ chuyển vào mục “Ghi chú” của phim.</p>
+<button onClick="{{linkMovie}}" style="height: 48px; border-radius: 12px; border: 1px solid #22D3EE; background: none; color: #22D3EE; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg>Tìm và gắn phim</button>
+<button onClick="{{deleteNote}}" style="height: 44px; border: none; background: none; color: #F87171; font-size: 14px; font-weight: 600">Xóa ghi chú</button>
+</div>
+</sc-if>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isAdd}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5; background: #0B1020; display: flex; flex-direction: column">
+<div style="flex: none; height: 56px; display: flex; align-items: center; gap: 4px; padding: 0 8px; border-bottom: 1px solid #18203A">
+<button onClick="{{back}}" aria-label="Quay lại" style="flex: none; width: 44px; height: 44px; border: none; background: none; color: #E6EBF5; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+<span style="font-size: 16px; font-weight: 600">Tự thêm phim</span>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 20px 16px; display: flex; flex-direction: column; gap: 18px">
+<p style="margin: 0; font-size: 13px; line-height: 1.5; color: #9AA6C2">Dành cho phim không có trên TMDB. Bạn sửa lại được bất cứ lúc nào.</p>
+<div style="display: flex; gap: 14px">
+<button style="flex: none; width: 104px; height: 156px; border-radius: 10px; border: 1.5px dashed #3A4A78; background: #141B2F; color: #C9D2E6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; font-size: 12px; font-weight: 600; padding: 8px"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="9" cy="10" r="2"></circle><path d="M21 16l-5-5-9 9"></path></svg>Chọn ảnh poster</button>
+<div style="flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="at" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Tên phim</label>
+<input id="at" value="{{addTitle}}" onChange="{{onAddTitle}}" placeholder="Nhập tên phim" style="height: 48px; box-sizing: border-box; padding: 0 12px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 15px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<span style="font-size: 13px; font-weight: 600; color: #C9D2E6">Loại phim</span>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px">
+<button onClick="{{kindLe}}" aria-pressed="{{ak.lePressed}}" style="height: 44px; border-radius: 10px; border: 1px solid {{ak.leBd}}; background: {{ak.leBg}}; color: {{ak.leFg}}; font-size: 13px; font-weight: 600">Phim lẻ</button>
+<button onClick="{{kindBo}}" aria-pressed="{{ak.boPressed}}" style="height: 44px; border-radius: 10px; border: 1px solid {{ak.boBd}}; background: {{ak.boBg}}; color: {{ak.boFg}}; font-size: 13px; font-weight: 600">Phim bộ</button>
+</div>
+</div>
+</div>
+</div>
+<sc-if value="{{addIsSeries}}" hint-placeholder-val="{{ true }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="an" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Tổng số tập</label>
+<input id="an" type="number" inputmode="numeric" value="{{addTotal}}" onChange="{{onAddTotal}}" placeholder="Ví dụ: 120" style="height: 48px; box-sizing: border-box; padding: 0 12px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 15px">
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="ag" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Ghi chú</label>
+<textarea id="ag" rows="3" placeholder="Ai giới thiệu, xem ở đâu…" style="box-sizing: border-box; padding: 12px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 15px; line-height: 1.5; resize: none"></textarea>
+</div>
+<button onClick="{{saveAdd}}" style="height: 48px; border-radius: 12px; border: none; background: #22D3EE; color: #062A33; font-size: 15px; font-weight: 700">Lưu vào tủ (Muốn xem)</button>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isLogin}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 5; background: #0B1020; display: flex; flex-direction: column">
+<div style="flex: none; height: 56px; display: flex; align-items: center; padding: 0 8px">
+<button onClick="{{back}}" aria-label="Quay lại" style="flex: none; width: 44px; height: 44px; border: none; background: none; color: #E6EBF5; display: flex; align-items: center; justify-content: center; padding: 0"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></button>
+</div>
+<div style="flex: 1; min-height: 0; overflow-y: auto; padding: 4px 24px 24px; display: flex; flex-direction: column; gap: 16px">
+<div style="width: 56px; height: 56px; border-radius: 16px; background: #22D3EE; color: #062A33; display: flex; align-items: center; justify-content: center"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 3v18M16 3v18M4 8h4M4 16h4M16 8h4M16 16h4"></path></svg></div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-size: 26px; font-weight: 700; letter-spacing: -0.02em">Movie Tracker</h1>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #9AA6C2">Đăng nhập để lưu tủ phim, theo dõi tập đang xem và ghi nhật ký. Dữ liệu được sao lưu lên cloud.</p>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; background: #141B2F; border-radius: 12px">
+<button onClick="{{modeLogin}}" aria-pressed="{{lm.loginPressed}}" style="height: 40px; border-radius: 9px; border: none; background: {{lm.loginBg}}; color: {{lm.loginFg}}; font-size: 14px; font-weight: 600">Đăng nhập</button>
+<button onClick="{{modeRegister}}" aria-pressed="{{lm.regPressed}}" style="height: 40px; border-radius: 9px; border: none; background: {{lm.regBg}}; color: {{lm.regFg}}; font-size: 14px; font-weight: 600">Đăng ký</button>
+</div>
+<sc-if value="{{isRegister}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="dn" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Tên hiển thị</label>
+<input id="dn" value="{{nameDraft}}" onChange="{{onNameDraft}}" placeholder="Ví dụ: Phương Linh" style="height: 48px; box-sizing: border-box; padding: 0 12px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 15px">
+</div>
+</sc-if>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="em" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Email</label>
+<input id="em" type="email" placeholder="ban@example.com" style="height: 48px; box-sizing: border-box; padding: 0 12px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 15px">
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="pw" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Mật khẩu</label>
+<input id="pw" type="password" placeholder="Ít nhất 6 ký tự" style="height: 48px; box-sizing: border-box; padding: 0 12px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 15px">
+</div>
+<sc-if value="{{isRegister}}" hint-placeholder-val="{{ false }}">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="pw2" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Nhập lại mật khẩu</label>
+<input id="pw2" type="password" style="height: 48px; box-sizing: border-box; padding: 0 12px; background: #141B2F; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 15px">
+</div>
+</sc-if>
+<sc-if value="{{isLoginMode}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{forgot}}" style="align-self: flex-end; height: 36px; margin-top: -8px; padding: 0; border: none; background: none; color: #22D3EE; font-size: 13px; font-weight: 600">Quên mật khẩu?</button>
+</sc-if>
+<sc-if value="{{forgotSent}}" hint-placeholder-val="{{ false }}"><p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #12303A; font-size: 13px; line-height: 1.5; color: #A5F3FC">Đã gửi link đặt lại mật khẩu tới email của bạn.</p></sc-if>
+<button onClick="{{doLogin}}" style="height: 48px; border-radius: 12px; border: none; background: #22D3EE; color: #062A33; font-size: 15px; font-weight: 700">{{loginCta}}</button>
+<div style="display: flex; align-items: center; gap: 12px; color: #9AA6C2; font-size: 12px"><span style="flex: 1; height: 1px; background: #243052"></span>hoặc<span style="flex: 1; height: 1px; background: #243052"></span></div>
+<button onClick="{{doLogin}}" style="height: 48px; border-radius: 12px; border: none; background: #F3F5FA; color: #1F2430; font-size: 15px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 10px"><span style="width: 22px; height: 22px; border-radius: 11px; border: 2px solid #1F2430; box-sizing: border-box; font-size: 12px; font-weight: 700; display: flex; align-items: center; justify-content: center">G</span>Đăng nhập bằng Google</button>
+<p style="margin: 0; font-size: 12px; line-height: 1.5; color: #9AA6C2; text-align: center">Dùng nhiều máy? Dữ liệu tự gộp theo lần sửa gần nhất, không mất phim nào.</p>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isRating}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column">
+<button onClick="{{closeModal}}" aria-label="Đóng" style="flex: 1; border: none; background: rgba(4,7,16,0.72)"></button>
+<div role="dialog" aria-label="Chấm điểm phim" style="background: #141B2F; border-radius: 20px 20px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<span style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #33416B"></span>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Bạn chấm phim này mấy sao?</h2>
+<span style="font-size: 13px; color: #9AA6C2">{{rt.title}}</span>
+</div>
+<div style="display: flex; justify-content: center; gap: 4px">
+<sc-for list="{{rt.stars}}" as="s" hint-placeholder-count="5">
+<span style="position: relative; display: block; width: 48px; height: 48px">
+<svg width="44" height="44" viewBox="0 0 24 24" fill="#2A3658" aria-hidden="true" style="position: absolute; left: 2px; top: 2px"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg>
+<span style="position: absolute; left: 2px; top: 2px; width: {{s.w}}; height: 44px; overflow: hidden"><svg width="44" height="44" viewBox="0 0 24 24" fill="#FBBF24" aria-hidden="true" style="display: block"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.8L12 16.8 6.8 19.6l1-5.8L3.5 9.7l5.9-.8z"></path></svg></span>
+<button onClick="{{s.half}}" aria-label="{{s.halfLabel}}" style="position: absolute; left: 0; top: 0; width: 24px; height: 48px; padding: 0; border: none; background: none"></button>
+<button onClick="{{s.full}}" aria-label="{{s.fullLabel}}" style="position: absolute; left: 24px; top: 0; width: 24px; height: 48px; padding: 0; border: none; background: none"></button>
+</span>
+</sc-for>
+</div>
+<span style="text-align: center; font-size: 14px; font-weight: 600; color: #E6EBF5">{{rt.valText}}</span>
+<div style="display: flex; flex-direction: column; gap: 8px">
+<label for="rv" style="font-size: 13px; font-weight: 600; color: #C9D2E6">Cảm nhận</label>
+<textarea id="rv" rows="3" value="{{reviewDraft}}" onChange="{{onReview}}" placeholder="Điều bạn thích hoặc chưa thích…" style="box-sizing: border-box; padding: 12px; background: #0B1020; border: 1px solid #2A3658; border-radius: 12px; color: #E6EBF5; font-size: 14px; line-height: 1.5; resize: none"></textarea>
+</div>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{closeModal}}" style="height: 48px; border-radius: 12px; border: 1px solid #2A3658; background: none; color: #E6EBF5; font-size: 15px; font-weight: 600">Bỏ qua</button>
+<button onClick="{{saveRating}}" style="height: 48px; border-radius: 12px; border: none; background: #22D3EE; color: #062A33; font-size: 15px; font-weight: 700">Lưu</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isInvite}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column">
+<button onClick="{{closeModal}}" aria-label="Đóng" style="flex: 1; border: none; background: rgba(4,7,16,0.72)"></button>
+<div role="dialog" aria-label="Mời đăng nhập" style="background: #141B2F; border-radius: 20px 20px 0 0; padding: 12px 20px 24px; display: flex; flex-direction: column; gap: 16px">
+<span style="align-self: center; width: 40px; height: 4px; border-radius: 2px; background: #33416B"></span>
+<span style="align-self: center; width: 56px; height: 56px; border-radius: 16px; background: #12303A; color: #22D3EE; display: flex; align-items: center; justify-content: center"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 3v18M16 3v18M4 8h4M4 16h4M16 8h4M16 16h4"></path></svg></span>
+<div style="display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center">
+<h2 style="margin: 0; font-size: 19px; font-weight: 700">{{inv.title}}</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #C9D2E6">{{inv.text}}</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: #0B1020; border-radius: 12px">
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9D2E6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Lưu phim vào tủ với 4 trạng thái</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9D2E6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Theo dõi tập và nhận báo tập mới</span>
+<span style="display: flex; align-items: center; gap: 8px; font-size: 13px; color: #C9D2E6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#22D3EE" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>Ghi chú, chấm sao, nhật ký xem phim</span>
+</div>
+<button onClick="{{inviteLogin}}" style="height: 48px; border-radius: 12px; border: none; background: #22D3EE; color: #062A33; font-size: 15px; font-weight: 700">Đăng nhập</button>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{inviteRegister}}" style="height: 44px; border-radius: 12px; border: 1px solid #22D3EE; background: none; color: #22D3EE; font-size: 14px; font-weight: 600">Tạo tài khoản</button>
+<button onClick="{{closeModal}}" style="height: 44px; border-radius: 12px; border: 1px solid #2A3658; background: none; color: #E6EBF5; font-size: 14px; font-weight: 600">Để sau</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isFinish}}" hint-placeholder-val="{{ false }}">
+<div style="position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column">
+<button onClick="{{closeModal}}" aria-label="Đóng" style="flex: 1; border: none; background: rgba(4,7,16,0.72)"></button>
+<div role="dialog" aria-label="Đã xem hết" style="background: #141B2F; border-radius: 20px 20px 0 0; padding: 24px 20px; display: flex; flex-direction: column; gap: 16px">
+<h2 style="margin: 0; font-size: 18px; font-weight: 700">Xem hết rồi!</h2>
+<p style="margin: 0; font-size: 14px; line-height: 1.55; color: #C9D2E6">{{finishText}}</p>
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px">
+<button onClick="{{closeModal}}" style="height: 48px; border-radius: 12px; border: 1px solid #2A3658; background: none; color: #E6EBF5; font-size: 15px; font-weight: 600">Chưa</button>
+<button onClick="{{confirmFinish}}" style="height: 48px; border-radius: 12px; border: none; background: #22D3EE; color: #062A33; font-size: 14px; font-weight: 700">Chuyển sang Đã xem</button>
+</div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"start":{"editor":"enum","options":["home","homeIn","homeEmpty","search","shelf","shelfWant","shelfDropped","shelfNotes","shelfNew","profile","settings","detail","note","add","rating","finish","login","register","invite"],"default":"home"},"height":{"editor":"int","default":844,"min":600,"max":2400},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  seed() {
+    return [
+      { id: 'dp', title: 'Đấu Phá Thương Khung', orig: '斗破苍穹', en: 'Battle Through the Heavens', year: 2017, country: 'Trung Quốc', genres: 'Hoạt hình 3D · Huyền huyễn', kind: 'Phim bộ', score: '8,6', total: 120, ep: 85, status: 'watching', isNew: true, color: '#2B3F73', ini: 'ĐP', where: 'Web phim A', url: 'https://example.com/dau-pha', by: 'Thấy trên TikTok', cast: '', overview: 'Tiêu Viêm, thiên tài sa sút của gia tộc Tiêu, tu luyện đấu khí để lấy lại vị thế và bảo vệ người thân.' },
+      { id: 'htc', title: 'Hoa Thiên Cốt', orig: '花千骨', en: 'The Journey of Flower', year: 2015, country: 'Trung Quốc', genres: 'Tiên hiệp · Tình cảm', kind: 'Phim bộ', score: '7,9', total: 50, ep: 32, status: 'watching', isNew: false, color: '#6B2E4A', ini: 'HTC', where: 'Ứng dụng B', url: 'https://example.com/hoa-thien-cot', by: 'Chị Lan giới thiệu', cast: 'Triệu Lệ Dĩnh, Hoắc Kiến Hoa', overview: 'Cô gái mang mệnh số đặc biệt bái Bạch Tử Họa làm sư phụ, cùng nhau đối mặt kiếp nạn của tiên giới.' },
+      { id: 'tntm', title: 'Trường Nguyệt Tẫn Minh', orig: '长月烬明', en: 'Till the End of the Moon', year: 2023, country: 'Trung Quốc', genres: 'Tiên hiệp · Kỳ ảo', kind: 'Phim bộ', score: '8,2', total: 40, ep: 12, status: 'watching', isNew: true, color: '#3A2F6B', ini: 'TN', where: 'Web phim A', url: 'https://example.com/truong-nguyet', by: '', cast: 'La Vân Hi, Bạch Lộc', overview: 'Lê Tô Tô quay về quá khứ với nhiệm vụ ngăn Ma Thần ra đời, nhưng mọi chuyện không như cô nghĩ.' },
+      { id: 'tpk', title: 'Thôn Phệ Tinh Không', orig: '吞噬星空', en: 'Swallowed Star', year: 2020, country: 'Trung Quốc', genres: 'Hoạt hình 3D · Khoa học viễn tưởng', kind: 'Phim bộ', score: '8,5', total: 150, ep: 0, status: 'want', color: '#1F5260', ini: 'TP', by: 'Bạn Tuấn bảo hay, nhân vật chính mạnh dần đều', cast: '', overview: 'La Phong rèn luyện để trở thành chiến binh bảo vệ Trái Đất trước làn sóng quái thú.' },
+      { id: 'kst', title: 'Ký Sinh Trùng', orig: '기생충', en: 'Parasite', year: 2019, country: 'Hàn Quốc', genres: 'Chính kịch · Giật gân', kind: 'Phim lẻ', score: '8,5', total: 1, ep: 0, status: 'want', color: '#4A4A2A', ini: 'KST', by: 'Xem review trên Facebook', cast: 'Song Kang-ho, Lee Sun-kyun, Cho Yeo-jeong', overview: 'Một gia đình nghèo lần lượt len lỏi vào cuộc sống của một gia đình giàu có, kéo theo những hệ lụy bất ngờ.' },
+      { id: 'ttl', title: 'Trần Tình Lệnh', orig: '陈情令', en: 'The Untamed', year: 2019, country: 'Trung Quốc', genres: 'Cổ trang · Huyền huyễn', kind: 'Phim bộ', score: '8,7', total: 50, ep: 50, status: 'done', fin: '2026-11-20', rating: 4.5, review: 'Nhạc phim hay, tình bạn của hai nhân vật chính rất cảm động. Mấy tập giữa hơi chậm.', color: '#2E4A3A', ini: 'TTL', cast: 'Tiêu Chiến, Vương Nhất Bác', overview: 'Ngụy Vô Tiện và Lam Vong Cơ cùng nhau lần theo những bí ẩn đằng sau chuỗi biến cố giang hồ.' },
+      { id: 'hcna', title: 'Hạ Cánh Nơi Anh', orig: '사랑의 불시착', en: 'Crash Landing on You', year: 2019, country: 'Hàn Quốc', genres: 'Tình cảm · Hài', kind: 'Phim bộ', score: '8,6', total: 16, ep: 16, status: 'done', fin: '2026-09-02', rating: 4.5, review: 'Dễ thương, xem rất cuốn. Kết hơi vội.', color: '#5A3A2A', ini: 'HC', cast: 'Hyun Bin, Son Ye-jin', overview: 'Nữ doanh nhân Hàn Quốc gặp tai nạn dù lượn, đáp xuống Bắc Triều Tiên và gặp một sĩ quan quân đội.' },
+      { id: 'pnt', title: 'Phàm Nhân Tu Tiên', orig: '凡人修仙传', en: 'A Record of a Mortal’s Journey to Immortality', year: 2020, country: 'Trung Quốc', genres: 'Hoạt hình 3D · Tu tiên', kind: 'Phim bộ', score: '8,7', total: 120, ep: 120, status: 'done', fin: '2026-08-15', rating: 5, review: 'Hoạt hình 3D đẹp, cốt truyện chắc, nhân vật chính khôn ngoan.', color: '#3B4A2A', ini: 'PN', cast: '', overview: 'Hàn Lập, cậu bé nhà nghèo bình thường, từng bước bước vào con đường tu tiên đầy hiểm nguy.' },
+      { id: 'lhd', title: 'Lời Hồi Đáp 1988', orig: '응답하라 1988', en: 'Reply 1988', year: 2015, country: 'Hàn Quốc', genres: 'Gia đình · Hài · Tình cảm', kind: 'Phim bộ', score: '8,9', total: 20, ep: 20, status: 'done', fin: '2026-06-03', rating: 5, review: 'Ấm áp, xem xong chỉ muốn gọi điện cho bố mẹ.', color: '#4A2F5A', ini: 'LHĐ', cast: 'Lee Hye-ri, Park Bo-gum, Ryu Jun-yeol', overview: 'Năm người bạn cùng lớn lên trong một con hẻm ở Seoul cuối những năm 1980.' },
+      { id: 'mhl', title: 'Mộng Hoa Lục', orig: '梦华录', en: 'A Dream of Splendor', year: 2022, country: 'Trung Quốc', genres: 'Cổ trang · Tình cảm', kind: 'Phim bộ', score: '8,0', total: 40, ep: 6, status: 'dropped', fin: '2026-10-11', rating: 2.5, review: 'Chưa hợp gu mình, nhịp phim chậm.', color: '#5C2F2F', ini: 'MHL', cast: 'Lưu Diệc Phi, Trần Hiểu', overview: 'Triệu Phán Nhi lên kinh thành lập nghiệp, cùng hai người bạn mở trà quán.' },
+      { id: 'sg', title: 'Trò Chơi Con Mực', orig: '오징어 게임', en: 'Squid Game', year: 2021, country: 'Hàn Quốc', genres: 'Giật gân · Hành động', kind: 'Phim bộ', score: '7,8', total: 22, ep: 0, status: null, color: '#6B2F3F', ini: 'SG', cast: 'Lee Jung-jae, Park Hae-soo', overview: 'Những người nợ nần tham gia chuỗi trò chơi trẻ con với giải thưởng khổng lồ và cái giá sinh tử.' },
+      { id: 'lhl', title: 'Liên Hoa Lâu', orig: '莲花楼', en: 'Mysterious Lotus Casebook', year: 2023, country: 'Trung Quốc', genres: 'Kiếm hiệp · Trinh thám', kind: 'Phim bộ', score: '8,3', total: 40, ep: 0, status: null, color: '#2A4F5C', ini: 'LHL', cast: 'Thành Nghị, Tằng Thuấn Hy', overview: 'Lý Liên Hoa, một cao thủ giang hồ đã ẩn danh, cùng bạn đồng hành phá giải những vụ án kỳ bí.' }
+    ];
+  }
+  showChip(btn) {
+    const row = btn && btn.parentElement;
+    if (!row) return;
+    const x = btn.getBoundingClientRect().left - row.getBoundingClientRect().left + row.scrollLeft;
+    const left = x - 16, right = x + btn.offsetWidth + 16 - row.clientWidth;
+    if (row.scrollLeft > left) row.scrollLeft = left;
+    else if (row.scrollLeft < right) row.scrollLeft = right;
+  }
+  initial() {
+    const start = this.props.start || 'home';
+    const s = { tab: 'home', homeCat: 'all', overlay: null, modal: null, filter: 'watching', q: '', detailId: null, noteId: null, noteDraft: '', linkDraft: '', notifOn: true, bgOn: true, loggedIn: true, ratingVal: 0, ratingId: null, reviewDraft: '', loginMode: 'login', forgotSent: false, editTotal: false, days: ['T4', 'T5'], addKind: 'bo', addTitle: '', addTotal: '', fabOpen: false, finishId: null, userName: 'Phương Linh', nameDraft: '', seq: 1, movies: this.seed(),
+      notes: [
+        { id: 'n1', text: 'Phim Trung cổ trang, nữ chính làm thầy thuốc, có cảnh rừng hoa đào. Thấy trên TikTok tối thứ 7.', link: 'https://www.tiktok.com/@…/video/…', date: 'Tạo ngày 03/12/2026' },
+        { id: 'n2', text: 'Phim hoạt hình 3D tu tiên Tuấn kể, nhân vật chính dùng lửa xanh.', link: '', date: 'Tạo ngày 28/11/2026' }
+      ] };
+    if (start === 'home') s.loggedIn = false;
+    if (start === 'search') { s.tab = 'search'; s.q = 'Hoa'; }
+    if (start === 'shelf') s.tab = 'shelf';
+    if (start === 'profile' || start === 'diary') s.tab = 'profile';
+    if (start === 'settings') s.tab = 'settings';
+    if (start === 'detail') { s.overlay = 'detail'; s.detailId = 'htc'; }
+    if (start === 'note') { s.overlay = 'note'; s.noteId = 'n1'; s.noteDraft = s.notes[0].text; s.linkDraft = s.notes[0].link; s.filter = 'notes'; s.tab = 'shelf'; }
+    if (start === 'add') { s.overlay = 'add'; s.addTitle = 'Thần Mộ'; s.addTotal = '52'; }
+    if (start === 'rating') { s.movies = s.movies.map((m) => (m.id === 'tntm' ? Object.assign({}, m, { status: 'done', ep: m.total, fin: '2026-12-05', isNew: false }) : m)); s.overlay = 'detail'; s.detailId = 'tntm'; s.modal = 'rating'; s.ratingId = 'tntm'; s.ratingVal = 3.5; s.reviewDraft = 'Hình ảnh đẹp, cặp chính hợp. Đoạn giữa hơi lê thê.'; }
+    if (start === 'login') { s.overlay = 'login'; s.loggedIn = false; }
+    if (start === 'register') { s.overlay = 'login'; s.loggedIn = false; s.loginMode = 'register'; }
+    if (start === 'homeEmpty') s.homeCat = 'movie';
+    if (start === 'shelfWant') { s.tab = 'shelf'; s.filter = 'want'; }
+    if (start === 'shelfDropped') { s.tab = 'shelf'; s.filter = 'dropped'; }
+    if (start === 'shelfNotes') { s.tab = 'shelf'; s.filter = 'notes'; }
+    if (start === 'shelfNew') { s.tab = 'shelf'; s.userName = 'Minh Anh'; s.notes = []; s.movies = s.movies.map((m) => Object.assign({}, m, { status: null, ep: 0, rating: null, review: '', fin: null, isNew: false })); }
+    if (start === 'finish') { s.tab = 'shelf'; s.movies = s.movies.map((m) => (m.id === 'htc' ? Object.assign({}, m, { ep: m.total }) : m)); s.modal = 'finish'; s.finishId = 'htc'; }
+    if (start === 'invite') { s.loggedIn = false; s.overlay = 'detail'; s.detailId = 'lhl'; s.modal = 'invite'; s.inviteReason = 'save'; s.afterLogin = 'detail'; }
+    return s;
+  }
+  ready() { return this.state && this.state.movies; }
+  st() { return this.ready() ? this.state : this.initial(); }
+  set(p) { this.setState(Object.assign(this.ready() ? {} : this.initial(), p)); }
+
+  renderVals() {
+    const s = this.st();
+    const set = (p) => this.set(p);
+    const find = (id) => s.movies.find((m) => m.id === id);
+    const upd = (id, patch) => s.movies.map((m) => (m.id === id ? Object.assign({}, m, patch) : m));
+    const tot = (m) => m.fix || m.total;
+    const fmtR = (r) => String(r).replace('.', ',');
+    const stars = (r) => [1, 2, 3, 4, 5].map((i) => ({ w: r >= i ? '100%' : (r >= i - 0.5 ? '50%' : '0%') }));
+    const today = '2026-12-05';
+    const guest = !s.loggedIn;
+    const invite = (reason) => set({ modal: 'invite', inviteReason: reason, fabOpen: false, afterLogin: s.overlay === 'detail' ? 'detail' : null });
+    const rateState = (m) => ({ modal: 'rating', ratingId: m.id, ratingVal: m.rating || 0, reviewDraft: m.review || '' });
+    const setStatus = (id, k) => {
+      const m = find(id);
+      const patch = { status: k };
+      if (k === 'done') { patch.ep = tot(m); patch.fin = today; patch.isNew = false; }
+      if (k === 'dropped') patch.fin = today;
+      const next = { movies: upd(id, patch) };
+      if (k === 'done' || k === 'dropped') Object.assign(next, rateState(m));
+      set(next);
+    };
+    const plus = (id) => {
+      const m = find(id); const t = tot(m); const ep = Math.min(t, (m.ep || 0) + 1);
+      const next = { movies: upd(id, { ep }) };
+      if (ep >= t) Object.assign(next, { modal: 'finish', finishId: id });
+      set(next);
+    };
+    const openDetail = (id) => set({ overlay: 'detail', detailId: id, editTotal: false, fabOpen: false, modal: null });
+    const view = (m) => {
+      const t = tot(m);
+      return Object.assign({}, m, {
+        totalShow: t, pct: Math.round(((m.ep || 0) / t) * 100) + '%',
+        meta: [m.kind, m.year].filter(Boolean).join(' · '),
+        open: () => openDetail(m.id), plus: () => plus(m.id)
+      });
+    };
+
+    const F = [['watching', 'Đang xem'], ['want', 'Muốn xem'], ['done', 'Đã xem'], ['dropped', 'Bỏ dở'], ['notes', 'Ghi chú']];
+    const chips = F.map(([k, label]) => {
+      const on = s.filter === k;
+      const count = k === 'notes' ? s.notes.length : s.movies.filter((m) => m.status === k).length;
+      return { label, count, pressed: on ? 'true' : 'false', bg: on ? '#22D3EE' : 'transparent', fg: on ? '#062A33' : '#C9D2E6', bd: on ? '#22D3EE' : '#2A3658', pick: (e) => { if (this.dragMoved) { this.dragMoved = false; return; } set({ filter: k }); this.showChip(e && e.currentTarget); } };
+    });
+    const dragStart = (e) => {
+      if (e.pointerType !== 'mouse') return;
+      this.drag = { el: e.currentTarget, x: e.clientX, left: e.currentTarget.scrollLeft, moved: false };
+      this.dragMoved = false;
+    };
+    const dragMove = (e) => {
+      const d0 = this.drag; if (!d0) return;
+      const dx = e.clientX - d0.x;
+      if (Math.abs(dx) > 4) d0.moved = true;
+      d0.el.scrollLeft = d0.left - dx;
+    };
+    const dragEnd = () => { if (this.drag) { this.dragMoved = this.drag.moved; this.drag = null; } };
+    const shelf = s.movies.filter((m) => m.status === s.filter)
+      .sort((a, b) => (b.isNew ? 1 : 0) - (a.isNew ? 1 : 0))
+      .map((m) => Object.assign(view(m), {
+        showProgress: m.status === 'watching' && m.kind === 'Phim bộ',
+        showBy: m.status === 'want' && !!m.by,
+        hasRating: (m.status === 'done' || m.status === 'dropped') && m.rating > 0,
+        isDropped: m.status === 'dropped',
+        stars: stars(m.rating || 0), ratingText: fmtR(m.rating || 0),
+        isNew: !!m.isNew && m.status === 'watching'
+      }));
+    const notes = s.notes.map((n) => Object.assign({}, n, { hasLink: !!n.link, open: () => set({ overlay: 'note', noteId: n.id, noteDraft: n.text, linkDraft: n.link, fabOpen: false }) }));
+
+    const norm = (x) => (x || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+    const nq = norm(s.q.trim());
+    const results = s.movies.filter((m) => !nq || norm(m.title).includes(nq) || norm(m.orig).includes(nq) || norm(m.en).includes(nq))
+      .map((m) => Object.assign(view(m), { saved: !guest && !!m.status, sub: [m.orig, m.en].filter(Boolean).join(' · ') || 'Phim tự thêm', line2: [m.year, m.kind, m.country].filter(Boolean).join(' · ') }));
+
+    const MON = ['Th1', 'Th2', 'Th3', 'Th4', 'Th5', 'Th6', 'Th7', 'Th8', 'Th9', 'Th10', 'Th11', 'Th12'];
+    const diary = s.movies.filter((m) => (m.status === 'done' || m.status === 'dropped') && m.fin)
+      .sort((a, b) => b.fin.localeCompare(a.fin))
+      .map((m) => Object.assign(view(m), {
+        day: String(parseInt(m.fin.slice(8, 10), 10)), mon: MON[parseInt(m.fin.slice(5, 7), 10) - 1],
+        dropped: m.status === 'dropped', stars: stars(m.rating || 0),
+        ratingText: m.rating ? fmtR(m.rating) + ' sao' : 'Chưa chấm', review: m.review || '', hasReview: !!m.review
+      }));
+    const stats = {
+      films: s.movies.filter((m) => m.status === 'done' && m.fin && m.fin.indexOf('2026') === 0).length,
+      eps: s.movies.reduce((a, m) => a + (m.status ? (m.ep || 0) : 0), 0)
+    };
+
+    let d = {};
+    const dm = s.detailId ? find(s.detailId) : null;
+    if (dm) {
+      const t = tot(dm);
+      d = Object.assign(view(dm), {
+        saved: !guest && !!dm.status,
+        saveLabel: !guest && dm.status ? 'Trạng thái trong tủ phim' : 'Lưu vào tủ phim (một chạm)',
+        statusBtns: [['want', 'Muốn xem'], ['watching', 'Đang xem'], ['done', 'Đã xem'], ['dropped', 'Bỏ dở']].map(([k, l]) => {
+          const on = !guest && dm.status === k;
+          return { label: l, pressed: on ? 'true' : 'false', bg: on ? '#22D3EE' : '#141B2F', fg: on ? '#062A33' : '#C9D2E6', bd: on ? '#22D3EE' : '#2A3658', pick: () => (guest ? invite('save') : setStatus(dm.id, k)) };
+        }),
+        yearCountry: [dm.year, dm.country].filter(Boolean).join(' · '),
+        scoreText: dm.score || '—',
+        isSeries: dm.kind === 'Phim bộ',
+        totalLine: dm.kind === 'Phim bộ' ? t + ' tập' : 'Phim lẻ',
+        totalNote: dm.fix ? 'TMDB ghi ' + dm.total + ' tập, bạn đã sửa thành ' + dm.fix + '.' : (dm.manual ? 'Phim tự thêm.' : 'Số tập theo TMDB. Sai thì sửa lại.'),
+        trailer: 'https://www.youtube.com/results?search_query=' + encodeURIComponent((dm.en || dm.title) + ' trailer'),
+        hasCast: !!dm.cast,
+        overview: dm.overview || 'Phim tự thêm, không có trên TMDB.',
+        orig: dm.orig || 'Phim tự thêm', genres: dm.genres || '',
+        where: dm.where || '', url: dm.url || '', urlHref: dm.url || 'https://example.com', by: dm.by || '',
+        onEp: (e) => { const n = parseInt(e.target.value, 10); if (!isNaN(n)) set({ movies: upd(dm.id, { ep: Math.max(0, Math.min(t, n)) }) }); },
+        onTotal: (e) => { const n = parseInt(e.target.value, 10); if (!isNaN(n) && n > 0) set({ movies: upd(dm.id, { fix: n === dm.total ? null : n, ep: Math.min(dm.ep || 0, n) }) }); },
+        minus: () => set({ movies: upd(dm.id, { ep: Math.max(0, (dm.ep || 0) - 1) }) }),
+        plusD: () => plus(dm.id),
+        hasRating: dm.rating > 0, noRating: !(dm.rating > 0),
+        ratingStars: stars(dm.rating || 0), ratingText: fmtR(dm.rating || 0) + ' / 5',
+        review: dm.review || 'Chưa viết cảm nhận.',
+        rateLabel: dm.rating > 0 ? 'Sửa đánh giá' : 'Chấm điểm',
+        rate: () => set(rateState(dm)),
+        remove: () => set({ movies: upd(dm.id, { status: null, ep: 0, rating: 0, review: '', fin: null, isNew: false }) }),
+        similar: s.movies.filter((m) => m.id !== dm.id && !m.manual).sort((a, b) => (b.country === dm.country ? 1 : 0) - (a.country === dm.country ? 1 : 0)).slice(0, 5)
+          .map((m) => ({ title: m.title, color: m.color, ini: m.ini, open: () => openDetail(m.id) }))
+      });
+    }
+    const DAYS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
+    const days = DAYS.map((k) => {
+      const on = s.days.indexOf(k) >= 0;
+      return { label: k, pressed: on ? 'true' : 'false', bg: on ? '#22D3EE' : '#0B1020', fg: on ? '#062A33' : '#C9D2E6', bd: on ? '#22D3EE' : '#2A3658',
+        toggle: () => set({ days: on ? s.days.filter((x) => x !== k) : s.days.concat([k]) }) };
+    });
+    const picked = DAYS.filter((k) => s.days.indexOf(k) >= 0);
+    const reminderText = picked.length ? 'Nhắc vào ' + picked.join(', ') + ' hằng tuần. Thông báo hẹn giờ ngay trên máy, không cần mạng.' : 'Chưa đặt lịch nhắc.';
+
+    const rm = s.ratingId ? find(s.ratingId) : null;
+    const rt = {
+      title: rm ? rm.title : '',
+      valText: s.ratingVal ? fmtR(s.ratingVal) + ' / 5 sao' : 'Chạm nửa trái của sao để chấm nửa sao',
+      stars: [1, 2, 3, 4, 5].map((i) => ({
+        w: s.ratingVal >= i ? '44px' : (s.ratingVal >= i - 0.5 ? '22px' : '0px'),
+        half: () => set({ ratingVal: i - 0.5 }), full: () => set({ ratingVal: i }),
+        halfLabel: fmtR(i - 0.5) + ' sao', fullLabel: i + ' sao'
+      }))
+    };
+    const saveRating = () => {
+      if (!rm) return set({ modal: null });
+      const patch = { rating: s.ratingVal, review: s.reviewDraft };
+      if (rm.status !== 'done' && rm.status !== 'dropped') Object.assign(patch, { status: 'done', fin: today, ep: tot(rm), isNew: false });
+      set({ modal: null, movies: upd(rm.id, patch) });
+    };
+    const fm = s.finishId ? find(s.finishId) : null;
+
+    const newId = 'u' + s.seq;
+    const title = (s.addTitle || '').trim() || 'Phim chưa đặt tên';
+    const ini = title.split(/\s+/).slice(0, 2).map((w) => w.charAt(0)).join('').toUpperCase();
+    const saveAdd = () => set({
+      movies: s.movies.concat([{ id: newId, manual: true, title, orig: '', en: '', year: 2026, country: '', genres: 'Tự thêm', kind: s.addKind === 'bo' ? 'Phim bộ' : 'Phim lẻ', score: null, total: s.addKind === 'bo' ? (parseInt(s.addTotal, 10) || 1) : 1, ep: 0, status: 'want', color: '#3A4060', ini, by: '' }]),
+      seq: s.seq + 1, addTitle: '', addTotal: '', overlay: null, tab: s.loggedIn ? 'shelf' : 'home', filter: 'want'
+    });
+    const kindStyle = (on) => ({ bg: on ? '#22D3EE' : '#141B2F', fg: on ? '#062A33' : '#C9D2E6', bd: on ? '#22D3EE' : '#2A3658', p: on ? 'true' : 'false' });
+    const kl = kindStyle(s.addKind === 'le'); const kb = kindStyle(s.addKind === 'bo');
+
+    const curNote = s.noteId ? s.notes.find((n) => n.id === s.noteId) : null;
+    const saveNote = () => {
+      const notesNext = curNote
+        ? s.notes.map((n) => (n.id === curNote.id ? Object.assign({}, n, { text: s.noteDraft, link: s.linkDraft }) : n))
+        : [{ id: 'n' + (100 + s.seq), text: s.noteDraft || 'Chưa có mô tả', link: s.linkDraft, date: 'Tạo ngày 05/12/2026' }].concat(s.notes);
+      set({ notes: notesNext, seq: s.seq + 1, overlay: null, tab: s.loggedIn ? 'shelf' : 'home', filter: 'notes' });
+    };
+
+    const lmOn = s.loginMode === 'login';
+    const tabColor = (k) => (s.tab === k ? '#22D3EE' : '#9AA6C2');
+    const tabCur = (k) => (s.tab === k ? 'page' : 'false');
+    const tabBg = (k) => (s.tab === k ? '#1A2850' : 'transparent');
+    const tabFill = (k) => (s.tab === k ? 'currentColor' : 'none');
+    const go = (k) => () => set({ tab: k, overlay: null, modal: null, fabOpen: false });
+
+    const CATS = [['all', 'Tất cả'], ['series', 'Phim bộ'], ['anim', 'Hoạt hình 3D'], ['movie', 'Phim lẻ']];
+    const isAnim = (m) => (m.genres || '').indexOf('Hoạt hình') === 0;
+    const homeChips = CATS.map(([k, label]) => {
+      const on = s.homeCat === k;
+      return { label, pressed: on ? 'true' : 'false', bg: on ? '#22D3EE' : 'transparent', fg: on ? '#062A33' : '#C9D2E6', bd: on ? '#22D3EE' : '#2A3658', pick: () => set({ homeCat: k }) };
+    });
+    const FEAT = ['htc', 'dp', 'pnt', 'tntm', 'lhd', 'ttl'];
+    const catOk = (m) => s.homeCat === 'all' || (s.homeCat === 'anim' && isAnim(m)) || (s.homeCat === 'series' && m.kind === 'Phim bộ' && !isAnim(m)) || (s.homeCat === 'movie' && m.kind === 'Phim lẻ');
+    const homeCard = (m) => Object.assign(view(m), { saved: !guest && !!m.status, score: m.score || '—', meta: [m.year, m.country].filter(Boolean).join(' · ') });
+    const homeFeat = FEAT.map((id) => s.movies.find((m) => m.id === id)).filter((m) => m && catOk(m))
+      .map((m) => Object.assign(homeCard(m), { open: () => { if (this.dragMoved) { this.dragMoved = false; return; } openDetail(m.id); } }));
+    const homeGrid = s.movies.filter((m) => !m.manual && FEAT.indexOf(m.id) < 0 && catOk(m)).map(homeCard);
+
+    const favorites = s.movies.filter((m) => m.status === 'done' && m.rating >= 4.5)
+      .sort((a, b) => (b.rating - a.rating) || b.fin.localeCompare(a.fin)).slice(0, 4)
+      .map((m) => ({ title: m.title, color: m.color, ini: m.ini, ratingText: fmtR(m.rating) + ' sao', open: () => openDetail(m.id) }));
+    const pstats = {
+      watching: s.movies.filter((m) => m.status === 'watching').length,
+      done: s.movies.filter((m) => m.status === 'done').length,
+      notes: s.notes.length
+    };
+    const swX = (on) => (on ? '24px' : '4px');
+    const swBg = (on) => (on ? '#22D3EE' : '#33405F');
+
+    return {
+      rootH: (this.props.height || 844) + 'px',
+      isHome: s.tab === 'home', isSearch: s.tab === 'search', isShelf: s.tab === 'shelf', isSettings: s.tab === 'settings',
+      isProfile: s.tab === 'profile',
+      homeChips, homeGrid, homeFeat, featEmpty: homeFeat.length === 0, trendEmpty: homeGrid.length === 0, favorites, pstats,
+      isDetail: s.overlay === 'detail' && !!dm, isNote: s.overlay === 'note', isAdd: s.overlay === 'add', isLogin: s.overlay === 'login',
+      isRating: s.modal === 'rating', isFinish: s.modal === 'finish' && !!fm,
+      syncShort: s.loggedIn ? 'Đã đồng bộ 20:15' : 'Đang lưu trên máy',
+      chips, chipRowRef: this.chipRowRef || (this.chipRowRef = (el) => { if (el) this.showChip(el.querySelector('[aria-pressed="true"]')); }), dragStart, dragMove, dragEnd, shelf, notes, isNotes: s.filter === 'notes', notNotes: s.filter !== 'notes', shelfEmpty: s.filter !== 'notes' && shelf.length === 0,
+      showFabMenu: s.loggedIn && s.fabOpen && !s.overlay, fabExpanded: s.fabOpen ? 'true' : 'false', fabBg: s.fabOpen ? '#1A2850' : 'transparent', fabRot: s.fabOpen ? '45deg' : '0deg', fabLabel: s.fabOpen ? 'Đóng menu thêm' : 'Thêm ghi chú hoặc phim',
+      toggleFab: () => set({ fabOpen: !s.fabOpen }),
+      newNote: () => set({ overlay: 'note', noteId: null, noteDraft: '', linkDraft: '', fabOpen: false }),
+      openAdd: () => (guest ? invite('add') : set({ overlay: 'add', fabOpen: false })),
+      q: s.q, hasQ: !!s.q, onQ: (e) => set({ q: e.target.value }), clearQ: () => set({ q: '' }),
+      results, resultLabel: nq ? (results.length ? results.length + ' kết quả cho “' + s.q.trim() + '”' : 'Không có kết quả cho “' + s.q.trim() + '”') : 'Gợi ý cho bạn',
+      diary, stats,
+      sw: { notif: s.notifOn ? 'true' : 'false', notifX: swX(s.notifOn), notifBg: swBg(s.notifOn), bg: s.bgOn ? 'true' : 'false', bgX: swX(s.bgOn), bgBg: swBg(s.bgOn) },
+      toggleNotif: () => set({ notifOn: !s.notifOn }), toggleBg: () => set({ bgOn: !s.bgOn }),
+      loggedIn: s.loggedIn, loggedOut: !s.loggedIn, logout: () => set({ loggedIn: false, tab: 'home', fabOpen: false }),
+      openLogin: () => set({ overlay: 'login', loginMode: 'login', forgotSent: false, afterLogin: null }),
+      openRegister: () => set({ overlay: 'login', loginMode: 'register', forgotSent: false }),
+      tc: {
+        home: tabColor('home'), homeBg: tabBg('home'), homeFill: tabFill('home'), homeCur: tabCur('home'),
+        search: tabColor('search'), searchBg: tabBg('search'), searchCur: tabCur('search'),
+        shelf: tabColor('shelf'), shelfBg: tabBg('shelf'), shelfCur: tabCur('shelf'),
+        profile: tabColor('profile'), profileBg: tabBg('profile'), profileFill: tabFill('profile'), profileCur: tabCur('profile')
+      },
+      goHome: go('home'), goSearch: go('search'), goShelf: go('shelf'), goProfile: go('profile'), goSettings: go('settings'),
+      back: () => set({ overlay: s.overlay === 'login' && s.afterLogin ? s.afterLogin : null, afterLogin: null, modal: null, editTotal: false }),
+      d, days, reminderText, editTotal: s.editTotal, toggleEditTotal: () => set({ editTotal: !s.editTotal }),
+      rt, reviewDraft: s.reviewDraft, onReview: (e) => set({ reviewDraft: e.target.value }), saveRating,
+      closeModal: () => set({ modal: null }),
+      isInvite: s.modal === 'invite',
+      inv: s.inviteReason === 'add'
+        ? { title: 'Đăng nhập để tự thêm phim', text: 'Phim bạn tự thêm sẽ nằm trong tủ phim riêng, cùng tiến độ tập và ghi chú.' }
+        : { title: 'Đăng nhập để lưu phim', text: (dm ? 'Lưu “' + dm.title + '” vào tủ phim của bạn. ' : '') + 'Tạo tài khoản miễn phí, chỉ mất một phút.' },
+      inviteLogin: () => set({ modal: null, overlay: 'login', loginMode: 'login', forgotSent: false }),
+      inviteRegister: () => set({ modal: null, overlay: 'login', loginMode: 'register', forgotSent: false }),
+      finishText: fm ? 'Bạn đã xem hết ' + tot(fm) + '/' + tot(fm) + ' tập “' + fm.title + '”. Chuyển phim sang mục Đã xem và chấm điểm?' : '',
+      confirmFinish: () => { if (fm) setStatus(fm.id, 'done'); },
+      noteTitle: curNote ? 'Ghi chú nhanh' : 'Ghi chú mới', noteExisting: !!curNote,
+      noteHint: curNote ? curNote.date + ' · Phim chưa rõ tên' : 'Chưa biết tên phim? Ghi lại vài chi tiết và dán link video, sau này tìm lại dễ dàng.',
+      noteDraft: s.noteDraft, linkDraft: s.linkDraft,
+      onNoteDraft: (e) => set({ noteDraft: e.target.value }), onLinkDraft: (e) => set({ linkDraft: e.target.value }),
+      saveNote,
+      linkMovie: () => set({ overlay: null, tab: 'search', q: '' }),
+      deleteNote: () => set({ notes: s.notes.filter((n) => !curNote || n.id !== curNote.id), overlay: null, tab: s.loggedIn ? 'shelf' : 'home', filter: 'notes' }),
+      addTitle: s.addTitle, addTotal: s.addTotal, addIsSeries: s.addKind === 'bo',
+      onAddTitle: (e) => set({ addTitle: e.target.value }), onAddTotal: (e) => set({ addTotal: e.target.value }),
+      kindLe: () => set({ addKind: 'le' }), kindBo: () => set({ addKind: 'bo' }),
+      ak: { leBg: kl.bg, leFg: kl.fg, leBd: kl.bd, lePressed: kl.p, boBg: kb.bg, boFg: kb.fg, boBd: kb.bd, boPressed: kb.p },
+      saveAdd,
+      isRegister: !lmOn, isLoginMode: lmOn, loginCta: lmOn ? 'Đăng nhập' : 'Tạo tài khoản', forgotSent: s.forgotSent && lmOn,
+      modeLogin: () => set({ loginMode: 'login' }), modeRegister: () => set({ loginMode: 'register', forgotSent: false }),
+      lm: { loginBg: lmOn ? '#22D3EE' : 'transparent', loginFg: lmOn ? '#062A33' : '#C9D2E6', loginPressed: lmOn ? 'true' : 'false', regBg: lmOn ? 'transparent' : '#22D3EE', regFg: lmOn ? '#C9D2E6' : '#062A33', regPressed: lmOn ? 'false' : 'true' },
+      forgot: () => set({ forgotSent: true }),
+      doLogin: () => set(Object.assign({ loggedIn: true, overlay: s.afterLogin || null, afterLogin: null, tab: 'home', forgotSent: false, nameDraft: '' }, !lmOn && s.nameDraft.trim() ? { userName: s.nameDraft.trim() } : {})),
+      nameDraft: s.nameDraft, onNameDraft: (e) => set({ nameDraft: e.target.value }),
+      userName: s.userName, userIni: s.userName.trim().split(/\s+/).filter((w, i, a) => i === 0 || i === a.length - 1).map((w) => w.charAt(0).toUpperCase()).join('')
+    };
+  }
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,288 @@
+{
+  "v": 3,
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-05T09:00:00Z"
+  },
+  "title": "Movie Tracker – Giao diện",
+  "launch": {
+    "view": "canvas"
+  },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Khám phá – khách (3 tab)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TrangChu.dc.html": {
+      "x": 470,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Khám phá – đã đăng nhập (5 tab)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TimKiem.dc.html": {
+      "x": 940,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Tìm kiếm",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TuPhim.dc.html": {
+      "x": 1410,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Tủ phim (tab 4)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "HoSo.dc.html": {
+      "x": 1880,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Hồ sơ (tab 5)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "NhatKy.dc.html": {
+      "x": 2350,
+      "y": 0,
+      "w": 390,
+      "h": 1180,
+      "title": "Hồ sơ – xem cả trang",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "CaiDat.dc.html": {
+      "x": 2820,
+      "y": 0,
+      "w": 390,
+      "h": 844,
+      "title": "Cài đặt (nút bánh răng trong Hồ sơ)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "ChiTiet.dc.html": {
+      "x": 0,
+      "y": 1640,
+      "w": 390,
+      "h": 1800,
+      "title": "Chi tiết phim (đã lưu, xem cả trang)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "GhiChu.dc.html": {
+      "x": 470,
+      "y": 1640,
+      "w": 390,
+      "h": 844,
+      "title": "Ghi chú nhanh (mở lại)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TuThem.dc.html": {
+      "x": 940,
+      "y": 1640,
+      "w": 390,
+      "h": 844,
+      "title": "Tự thêm phim",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "ChamDiem.dc.html": {
+      "x": 1410,
+      "y": 1640,
+      "w": 390,
+      "h": 844,
+      "title": "Popup chấm điểm (vừa chuyển sang Đã xem)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "DangNhap.dc.html": {
+      "x": 1880,
+      "y": 1640,
+      "w": 390,
+      "h": 844,
+      "title": "Đăng nhập / Đăng ký",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "MoiDangNhap.dc.html": {
+      "x": 2350,
+      "y": 1640,
+      "w": 390,
+      "h": 844,
+      "title": "Khách bấm Lưu → mời đăng nhập",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "KhamPhaLoc.dc.html": {
+      "x": 0,
+      "y": 3800,
+      "w": 390,
+      "h": 844,
+      "title": "Khám phá – lọc không còn phim",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TuMuonXem.dc.html": {
+      "x": 470,
+      "y": 3800,
+      "w": 390,
+      "h": 844,
+      "title": "Tủ phim – Muốn xem",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TuBoDo.dc.html": {
+      "x": 940,
+      "y": 3800,
+      "w": 390,
+      "h": 844,
+      "title": "Tủ phim – Bỏ dở",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TuGhiChu.dc.html": {
+      "x": 1410,
+      "y": 3800,
+      "w": 390,
+      "h": 844,
+      "title": "Tủ phim – Ghi chú",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "TuTrong.dc.html": {
+      "x": 1880,
+      "y": 3800,
+      "w": 390,
+      "h": 844,
+      "title": "Tủ phim – tài khoản mới (trống)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "XemHet.dc.html": {
+      "x": 2350,
+      "y": 3800,
+      "w": 390,
+      "h": 844,
+      "title": "Hộp \"Xem hết rồi!\" (bấm +1 tới tập cuối)",
+      "is_interactive": true,
+      "radius": 36
+    },
+    "DangKy.dc.html": {
+      "x": 2820,
+      "y": 3800,
+      "w": 390,
+      "h": 844,
+      "title": "Đăng ký",
+      "is_interactive": true,
+      "radius": 36
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "TrangChu.dc.html",
+    "TimKiem.dc.html",
+    "TuPhim.dc.html",
+    "HoSo.dc.html",
+    "NhatKy.dc.html",
+    "CaiDat.dc.html",
+    "ChiTiet.dc.html",
+    "GhiChu.dc.html",
+    "TuThem.dc.html",
+    "ChamDiem.dc.html",
+    "DangNhap.dc.html",
+    "MoiDangNhap.dc.html",
+    "KhamPhaLoc.dc.html",
+    "TuMuonXem.dc.html",
+    "TuBoDo.dc.html",
+    "TuGhiChu.dc.html",
+    "TuTrong.dc.html",
+    "XemHet.dc.html",
+    "DangKy.dc.html"
+  ],
+  "notes": {
+    "row1": {
+      "x": 0,
+      "y": -300,
+      "text": "Thanh điều hướng & các tab chính",
+      "kind": "title1",
+      "maxW": 3210
+    },
+    "row2": {
+      "x": 0,
+      "y": 1400,
+      "text": "Màn phụ & hộp thoại",
+      "kind": "title1",
+      "maxW": 2740
+    },
+    "guide": {
+      "x": 2820,
+      "y": 1640,
+      "w": 360,
+      "text": "Cách thử: bấm Play ở bất kỳ khung nào. Mỗi khung là cả app, mở sẵn ở một màn khác nhau. Trong một khung, bấm +1 tập, lưu phim, chấm sao… đều cập nhật sang các tab khác của chính khung đó.\n\nKhám phá có 2 phần: \"Gợi ý của Movie Tracker\" (hàng ngang, kéo sang để xem thêm) và \"Thịnh hành\" (lưới). Nút lọc áp dụng cho cả hai.\n\nKhách (chưa đăng nhập): chỉ xem Khám phá, Tìm kiếm và chi tiết phim. Bấm Lưu vào tủ hoặc Tự thêm sẽ hiện hộp thoại mời đăng nhập; đăng nhập xong quay lại đúng phim đang xem.\n\nĐã đăng nhập: thanh đáy 5 tab. Hồ sơ → bánh răng → Đăng xuất để quay lại chế độ khách.\n\nTên phim là phim thật; điểm TMDB, số tập, ngày tháng, ghi chú chỉ là dữ liệu mẫu. Poster là khối màu tạm thay ảnh thật.\n\nGhi chú màu cam: phần app hiện khác đi trước Bước 8 (khi chưa có cloud). Thiết kế đang vẽ bản đã đồng bộ.",
+      "fill": "teal",
+      "size": "m"
+    },
+    "row3": {
+      "x": 0,
+      "y": 3560,
+      "text": "Trạng thái khác của các màn",
+      "kind": "title1",
+      "maxW": 3210
+    },
+    "syncShelf": {
+      "x": 1410,
+      "y": 880,
+      "w": 340,
+      "fill": "orange",
+      "size": "s",
+      "text": "Trước Bước 8 (chưa có cloud): chỗ \"Đã đồng bộ 20:15\" cạnh tiêu đề Tủ phim hiện \"Chỉ lưu trên máy này\"."
+    },
+    "syncProfile": {
+      "x": 1880,
+      "y": 880,
+      "w": 340,
+      "fill": "orange",
+      "size": "s",
+      "text": "Trước Bước 8 (chưa có cloud): dưới email trong Hồ sơ hiện \"Chỉ lưu trên máy này\" thay cho \"Đã đồng bộ lúc 20:15\"."
+    },
+    "syncSettings": {
+      "x": 2820,
+      "y": 880,
+      "w": 340,
+      "fill": "orange",
+      "size": "s",
+      "text": "Trước Bước 8 (chưa có cloud): mục Tài khoản trong Cài đặt hiện \"Chỉ lưu trên máy này\" thay cho \"Đã đồng bộ lúc 20:15\"."
+    },
+    "syncLogin": {
+      "x": 1880,
+      "y": 2520,
+      "w": 340,
+      "fill": "orange",
+      "size": "s",
+      "text": "Trước Bước 8 (chưa có cloud): màn Đăng nhập/Đăng ký ẩn câu \"Dữ liệu được sao lưu lên cloud\", câu \"Dùng nhiều máy? Dữ liệu tự gộp…\" và nút Google. Ba thứ này chỉ hiện từ Bước 8."
+    },
+    "syncRegister": {
+      "x": 2820,
+      "y": 4680,
+      "w": 340,
+      "fill": "orange",
+      "size": "s",
+      "text": "Trước Bước 8 (chưa có cloud): ẩn câu \"sao lưu lên cloud\", câu \"Dùng nhiều máy?…\" và nút Google, giống màn Đăng nhập."
+    }
+  },
+  "designSystems": []
+}
