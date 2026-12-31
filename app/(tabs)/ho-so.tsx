@@ -30,7 +30,11 @@ export default function HoSo() {
     .filter((x): x is { item: ShelfItem; movie: Movie } => !!x.movie);
 
   const films = withMovie.filter((x) => x.item.status === 'da_xem' && x.item.finishedAt?.startsWith(String(year))).length;
-  const eps = withMovie.reduce((sum, x) => sum + x.item.ep, 0);
+  // Tập đã xem năm nay: cộng số tập của các phim bộ bạn có xem / sửa trong năm nay
+  const yearStart = new Date(year, 0, 1).getTime();
+  const eps = withMovie
+    .filter((x) => x.movie.kind === 'phim_bo' && x.item.updatedAt >= yearStart)
+    .reduce((sum, x) => sum + x.item.ep, 0);
 
   const favorites = withMovie
     .filter((x) => x.item.status === 'da_xem' && x.item.rating >= 4.5)
@@ -39,7 +43,8 @@ export default function HoSo() {
 
   const diary = withMovie
     .filter((x) => (x.item.status === 'da_xem' || x.item.status === 'bo_do') && x.item.finishedAt)
-    .sort((a, b) => (b.item.finishedAt ?? '').localeCompare(a.item.finishedAt ?? ''));
+    // Mới nhất lên trên; cùng ngày thì phim vừa sửa / vừa chấm lên trên
+    .sort((a, b) => (b.item.finishedAt ?? '').localeCompare(a.item.finishedAt ?? '') || b.item.updatedAt - a.item.updatedAt);
 
   const favW = Math.floor((Math.min(width, 600) - 32 - 30) / 4);
 

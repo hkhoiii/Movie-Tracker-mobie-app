@@ -424,15 +424,18 @@ function MySection({ movie, item }: { movie: Movie; item: ShelfItem }) {
             {t.chuaDanhGia}
           </Txt>
         )}
-        <Btn
-          label={item.rating > 0 ? t.suaDanhGia : t.chamDiem}
-          kind="ghost"
-          height={40}
-          size={13}
-          color={colors.accent}
-          style={{ alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 14 }}
-          onPress={() => app.openRating(movie.id)}
-        />
+        {/* Chỉ chấm điểm khi đã xem xong hoặc bỏ dở (đang xem / muốn xem thì chưa) */}
+        {item.status === 'da_xem' || item.status === 'bo_do' ? (
+          <Btn
+            label={item.rating > 0 ? t.suaDanhGia : t.chamDiem}
+            kind="ghost"
+            height={40}
+            size={13}
+            color={colors.accent}
+            style={{ alignSelf: 'flex-start', borderRadius: 10, paddingHorizontal: 14 }}
+            onPress={() => app.openRating(movie.id)}
+          />
+        ) : null}
       </Card>
 
       <Btn label={t.xoaKhoiTu} kind="danger" height={44} size={14} onPress={() => app.removeFromShelf(movie.id)} />
