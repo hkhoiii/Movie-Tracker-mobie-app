@@ -312,6 +312,7 @@ export const S = {
     xoa: 'Xóa ghi chú',
     chuaCoMoTa: 'Chưa có mô tả',
     taoNgay: (ngay: string) => `Tạo ngày ${ngay}`,
+    moLink: 'Mở link',
   },
 
   tuThem: {

@@ -11,6 +11,7 @@ import { BackHeader, Btn, Field, Txt } from '@/components/ui';
 import { S } from '@/constants/strings';
 import { colors } from '@/constants/theme';
 import { fmtDate } from '@/lib/format';
+import { openUrl } from '@/lib/openUrl';
 import { useApp } from '@/state/AppContext';
 
 export default function GhiChu() {
@@ -51,10 +52,22 @@ export default function GhiChu() {
           autoCorrect={false}
           style={{ fontSize: 14 }}
         />
+        {link.trim() ? (
+          <Btn
+            label={t.moLink}
+            kind="text"
+            height={36}
+            size={13}
+            icon={<Icon name="link" size={16} color={colors.accent} />}
+            style={{ alignSelf: 'flex-start', marginTop: -8, paddingHorizontal: 0 }}
+            onPress={() => openUrl(link)}
+          />
+        ) : null}
         <Btn
           label={t.luu}
           onPress={() => {
-            app.saveNote(note?.id ?? null, text, link, t.chuaCoMoTa);
+            // Ghi chú mới mà để trống cả hai ô thì không lưu
+            if (note || text.trim() || link.trim()) app.saveNote(note?.id ?? null, text, link, t.chuaCoMoTa);
             toNotes();
           }}
         />

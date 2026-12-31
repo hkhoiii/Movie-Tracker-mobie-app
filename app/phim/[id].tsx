@@ -5,7 +5,7 @@
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState, type ReactNode } from 'react';
-import { Alert, KeyboardAvoidingView, Linking, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Icon } from '@/components/Icon';
@@ -14,6 +14,7 @@ import { BackHeader, Btn, Card, ErrorBox, Loading, Poster, ProgressBar, StaleNot
 import { S } from '@/constants/strings';
 import { colors, fonts } from '@/constants/theme';
 import { fmtNum, fmtScore, isValidTime } from '@/lib/format';
+import { openUrl } from '@/lib/openUrl';
 import { errorText, youtubeSearchUrl } from '@/lib/tmdb';
 import type { Movie, ShelfItem, Status } from '@/lib/types';
 import { useMovieDetail } from '@/lib/useTmdb';
@@ -25,14 +26,6 @@ const STATUS_BTNS: { key: Status; label: string }[] = [
   { key: 'da_xem', label: S.trangThai.daXem },
   { key: 'bo_do', label: S.trangThai.boDo },
 ];
-
-async function openUrl(url: string) {
-  try {
-    await Linking.openURL(/^https?:\/\//i.test(url) ? url : `https://${url}`);
-  } catch {
-    Alert.alert(S.chung.khongMoDuocLink);
-  }
-}
 
 export default function ChiTietPhim() {
   const { id } = useLocalSearchParams<{ id: string }>();

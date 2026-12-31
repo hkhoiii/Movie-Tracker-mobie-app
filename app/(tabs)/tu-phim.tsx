@@ -11,6 +11,7 @@ import { ChipRow, Poster, ProgressBar, ScreenTitle, Stars, SyncStatus, Txt } fro
 import { S } from '@/constants/strings';
 import { colors } from '@/constants/theme';
 import { fmtDate, fmtNum } from '@/lib/format';
+import { openUrl } from '@/lib/openUrl';
 import type { Movie, ShelfFilter, ShelfItem } from '@/lib/types';
 import { totalOf, useApp } from '@/state/AppContext';
 
@@ -67,9 +68,11 @@ export default function TuPhim() {
                     {n.text}
                   </Txt>
                   {n.link ? (
-                    <Txt size={12} color={colors.accent} numberOfLines={1}>
-                      {n.link}
-                    </Txt>
+                    <Pressable onPress={() => openUrl(n.link)} accessibilityRole="link" hitSlop={6}>
+                      <Txt size={12} color={colors.accent} numberOfLines={1} style={{ textDecorationLine: 'underline' }}>
+                        {n.link}
+                      </Txt>
+                    </Pressable>
                   ) : null}
                   <Txt size={12} color={colors.textSub}>
                     {S.ghiChu.taoNgay(fmtDate(n.createdAt))}

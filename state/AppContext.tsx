@@ -9,7 +9,8 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { makeNewAccount, makeShelfItem } from '@/lib/account';
 import { resetPassword, signIn, signOutUser, signUp, watchUser, type User } from '@/lib/auth';
 import { initials, todayIso } from '@/lib/format';
-import { recall } from '@/lib/movieStore';
+import { recall, remember } from '@/lib/movieStore';
+import { movieDetail } from '@/lib/tmdb';
 import { loadAccount, saveAccount } from '@/lib/userStore';
 import type { Account, Kind, Movie, QuickNote, Settings, ShelfFilter, ShelfItem, Status } from '@/lib/types';
 
@@ -135,6 +136,24 @@ function useAppState() {
     );
     return { shelf, snapshots: snapshotsWith(a, movieId) };
   };
+  // Phim lưu từ danh sách tìm kiếm chưa có số tập (TMDB không ghi trong kết quả tìm kiếm):
+  // hỏi TMDB phần chi tiết rồi cập nhật bản chụp trong tủ. Mất mạng thì để lần sau.
+  const fillDetail = (movieId: string) => {
+    if (movieId.startsWith('tu-them-')) return;
+    const known = recall(movieId);
+    if (known && (known.kind !== 'phim_bo' || known.total > 0)) return;
+    movieDetail(movieId)
+      .then((r) => {
+        remember([r.value.movie]);
+        editAccount((a) => {
+          const it = a.shelf[movieId];
+          if (!it) return {};
+          const shelf = it.knownEpisodes ? a.shelf : { ...a.shelf, [movieId]: { ...it, knownEpisodes: r.value.movie.total } };
+          return { snapshots: snapshotsWith(a, movieId), shelf };
+        });
+      })
+      .catch(() => {});
+  };
   const ratingAfter = (movieId: string, status: Status): Modal | null =>
     status === 'da_xem' || status === 'bo_do' ? { type: 'rating', movieId } : null;
 
@@ -226,6 +245,7 @@ function useAppState() {
     setStatus(movieId: string, status: Status) {
       const modal = ratingAfter(movieId, status);
       editAccount((a) => statusShelf(a, movieId, status), modal ? { modal } : {});
+      fillDetail(movieId);
     },
     plusEp(movieId: string) {
       const movie = getMovie(movieId);
@@ -381,6 +401,7 @@ function useAppState() {
         },
         { attachNoteId: null },
       );
+      fillDetail(movieId);
     },
 
     setSetting(key: keyof Settings, value: boolean) {

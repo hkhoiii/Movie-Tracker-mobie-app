@@ -13,6 +13,7 @@ import { BackHeader, Btn, Field, Poster, Toggle, Txt } from '@/components/ui';
 import { S } from '@/constants/strings';
 import { colors } from '@/constants/theme';
 import { initials } from '@/lib/format';
+import { dropPoster, keepPoster } from '@/lib/posterFiles';
 import type { Kind } from '@/lib/types';
 import { useApp } from '@/state/AppContext';
 
@@ -29,6 +30,7 @@ export default function TuThem() {
   const [total, setTotal] = useState(editing && editing.kind === 'phim_bo' ? String(editing.total) : '');
   const [note, setNote] = useState(editing ? (app.getItem(editing.id)?.note ?? '') : '');
   const [posterUri, setPosterUri] = useState<string | undefined>(editing?.posterUri);
+  const [saving, setSaving] = useState(false);
 
   if (!app.authReady) return null; // đang đọc phiên đăng nhập lúc mở app
 
@@ -49,13 +51,21 @@ export default function TuThem() {
     if (!res.canceled && res.assets[0]) setPosterUri(res.assets[0].uri);
   };
 
-  const save = () => {
+  const save = async () => {
+    if (saving) return; // tránh bấm Lưu hai lần thành hai phim
+    setSaving(true);
+    // Ảnh mới chọn thì chép vào thư mục riêng của app; ảnh cũ bị thay thì xóa đi
+    let kept = posterUri;
+    if (posterUri && posterUri !== editing?.posterUri) {
+      kept = await keepPoster(posterUri);
+      if (editing?.posterUri) dropPoster(editing.posterUri);
+    }
     const input = {
       title: title.trim() || t.chuaDatTen,
       kind,
       total: parseInt(total, 10) || 1,
       note,
-      posterUri,
+      posterUri: kept,
     };
     if (editing) {
       app.updateCustomMovie(editing.id, input);
@@ -120,7 +130,7 @@ export default function TuThem() {
           />
         ) : null}
         <Field label={t.ghiChu} value={note} onChangeText={setNote} placeholder={t.ghiChuGoiY} multiline height={96} />
-        <Btn label={editing ? t.luuSua : t.luu} onPress={save} />
+        <Btn label={editing ? t.luuSua : t.luu} onPress={save} disabled={saving} />
       </ScrollView>
     </KeyboardAvoidingView>
   );
