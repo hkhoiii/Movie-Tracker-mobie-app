@@ -1,12 +1,13 @@
 // "Bộ não" của app: nhớ ai đang đăng nhập, tủ phim, ghi chú, cài đặt
 // và hộp thoại nào đang mở. Mọi màn hình đọc và sửa dữ liệu qua đây.
-// Thông tin phim lấy từ TMDB (lib/tmdb.ts). Tài khoản và tủ phim vẫn là dữ liệu mẫu,
-// chỉ nằm trong bộ nhớ (tắt app là về lại dữ liệu mẫu).
-// Bước 3 làm tài khoản thật, Bước 4 lưu tủ phim vào máy (AsyncStorage), Bước 8 đồng bộ lên cloud.
+// Thông tin phim lấy từ TMDB (lib/tmdb.ts). Tài khoản là tài khoản Firebase thật (lib/auth.ts).
+// Tủ phim, ghi chú hiện chỉ nằm trong bộ nhớ lúc app đang mở; Bước 4 sẽ lưu vào máy (AsyncStorage),
+// Bước 8 đồng bộ lên cloud.
 
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
-import { DEMO_ACCOUNT_ID, makeDemoAccount, makeNewAccount, makeShelfItem } from '@/data/mockAccount';
+import { makeNewAccount, makeShelfItem } from '@/lib/account';
+import { resetPassword, signIn, signOutUser, signUp, watchUser, type User } from '@/lib/auth';
 import { initials, todayIso } from '@/lib/format';
 import { recall } from '@/lib/movieStore';
 import type { Account, Kind, Movie, QuickNote, Settings, ShelfFilter, ShelfItem, Status } from '@/lib/types';
@@ -17,6 +18,7 @@ export type Modal =
   | { type: 'finish'; movieId: string };
 
 interface State {
+  authReady: boolean; // đã biết ai đang đăng nhập chưa (lúc mở app cần đọc phiên đăng nhập cũ)
   currentId: string | null;
   accounts: Record<string, Account>;
   modal: Modal | null;
@@ -38,8 +40,9 @@ export interface CustomMovieInput {
 
 function initialState(): State {
   return {
-    currentId: null, // app mở ở chế độ Khách
-    accounts: { [DEMO_ACCOUNT_ID]: makeDemoAccount() },
+    authReady: false,
+    currentId: null, // chưa đăng nhập = chế độ Khách
+    accounts: {},
     modal: null,
     fabOpen: false,
     shelfFilter: 'dang_xem',
@@ -55,6 +58,8 @@ export function totalOf(movie: Movie, item?: ShelfItem | null): number {
 
 function useAppState() {
   const [state, setState] = useState(initialState);
+  // Tên vừa gõ ở màn Đăng ký (Firebase báo "đã đăng nhập" trước khi kịp lưu tên)
+  const nameHint = useRef('');
 
   const account = state.currentId ? state.accounts[state.currentId] : null;
   const loggedIn = !!account;
@@ -149,25 +154,46 @@ function useAppState() {
     };
   };
 
+  // Firebase báo ai đang đăng nhập: lúc mở app (nhớ phiên cũ), khi đăng nhập, khi đăng xuất
+  useEffect(
+    () =>
+      watchUser((u: User | null) => {
+        setState((s) => {
+          if (!u) {
+            return { ...s, authReady: true, currentId: null, modal: null, fabOpen: false, attachNoteId: null };
+          }
+          if (s.currentId === u.uid) return { ...s, authReady: true };
+          const email = u.email ?? '';
+          const name = u.displayName || nameHint.current.trim() || email.split('@')[0];
+          const old = s.accounts[u.uid];
+          const acc = old ? { ...old, name, email } : makeNewAccount(u.uid, name, email);
+          return { ...enterAccount(s, acc), authReady: true };
+        });
+      }),
+    [],
+  );
+
   const actions = {
-    // ---- Đăng nhập / đăng xuất (giả lập) ----
-    login(email: string) {
+    // ---- Tài khoản (Firebase). Lỗi được ném ra để màn Đăng nhập hiện câu tiếng Việt ----
+    async login(email: string, password: string) {
+      await signIn(email, password);
+    },
+    async register(name: string, email: string, password: string) {
+      nameHint.current = name;
+      const u = await signUp(name, email, password);
+      const n = name.trim();
       setState((s) => {
-        const e = email.trim().toLowerCase();
-        const found = Object.values(s.accounts).find((a) => e && a.email.toLowerCase() === e);
-        return enterAccount(s, found ?? s.accounts[DEMO_ACCOUNT_ID]);
+        const a = s.accounts[u.uid];
+        return a ? { ...s, accounts: { ...s.accounts, [u.uid]: { ...a, name: n } } } : s;
       });
     },
-    register(name: string, email: string, fallbackName: string) {
-      setState((s) => {
-        const id = `u${s.seq}`;
-        const acc = makeNewAccount(id, name.trim() || fallbackName, email.trim() || `ban${s.seq}@example.com`);
-        return enterAccount({ ...s, seq: s.seq + 1 }, acc);
-      });
+    async forgotPassword(email: string) {
+      await resetPassword(email);
     },
     // Đăng xuất: chỉ ẩn dữ liệu, không xóa (đăng nhập lại là thấy lại)
     logout() {
       setState((s) => ({ ...s, currentId: null, modal: null, pending: null, fabOpen: false, attachNoteId: null, shelfFilter: 'dang_xem' }));
+      signOutUser().catch(() => {});
     },
     // Khách bấm "Đăng nhập" / "Tạo tài khoản" trong hộp mời: nhớ việc đang dở để làm tiếp sau khi đăng nhập
     acceptInvite() {
@@ -369,6 +395,7 @@ function useAppState() {
   };
 
   return {
+    authReady: state.authReady,
     loggedIn,
     account,
     customMovies,

@@ -15,7 +15,7 @@ import { useEffect } from 'react';
 
 import { GlobalModals } from '@/components/Modals';
 import { colors } from '@/constants/theme';
-import { AppProvider } from '@/state/AppContext';
+import { AppProvider, useApp } from '@/state/AppContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -32,10 +32,6 @@ export default function RootLayout() {
     BeVietnamPro_700Bold,
   });
 
-  useEffect(() => {
-    if (loaded || error) SplashScreen.hideAsync();
-  }, [loaded, error]);
-
   if (!loaded && !error) return null;
 
   return (
@@ -49,8 +45,21 @@ export default function RootLayout() {
           <Stack.Screen name="dang-nhap" />
         </Stack>
         <GlobalModals />
+        <SplashGate />
         <StatusBar style="light" />
       </AppProvider>
     </ThemeProvider>
   );
+}
+
+// Giữ màn hình chờ cho tới khi biết bạn đã đăng nhập hay chưa,
+// để app không nháy thanh 3 nút rồi mới đổi sang 5 nút.
+function SplashGate() {
+  const { authReady } = useApp();
+  useEffect(() => {
+    if (authReady) SplashScreen.hideAsync();
+    const t = setTimeout(() => SplashScreen.hideAsync(), 4000); // phòng khi chờ quá lâu
+    return () => clearTimeout(t);
+  }, [authReady]);
+  return null;
 }

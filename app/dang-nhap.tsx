@@ -1,6 +1,7 @@
-// Màn Đăng nhập / Đăng ký (giả lập ở bản thử giao diện: bấm nút là vào ngay).
-// - Đăng nhập: vào tài khoản mẫu "Phương Linh" (hoặc tài khoản đã đăng ký trước đó cùng email).
-// - Đăng ký: tạo tài khoản mới, tủ phim trống.
+// Màn Đăng nhập / Đăng ký bằng tài khoản Firebase (Email + mật khẩu).
+// - Đăng ký: tên hiển thị, email, mật khẩu (ít nhất 6 ký tự), nhập lại mật khẩu.
+// - Quên mật khẩu: Firebase gửi email có link đặt lại mật khẩu.
+// - Xong thì quay lại đúng chỗ đang xem (ví dụ trang phim vừa bấm Lưu).
 // Trước Bước 8 (chưa có cloud): ẩn nút Google và các câu nói về cloud.
 
 import { useLocalSearchParams, useRouter } from 'expo-router';
@@ -13,6 +14,7 @@ import { BackHeader, Btn, Field, Toggle, Txt } from '@/components/ui';
 import { DA_CO_CLOUD } from '@/constants/features';
 import { S } from '@/constants/strings';
 import { colors } from '@/constants/theme';
+import { authErrorText } from '@/lib/auth';
 import { useApp } from '@/state/AppContext';
 
 export default function DangNhap() {
@@ -26,15 +28,63 @@ export default function DangNhap() {
   const [pw, setPw] = useState('');
   const [pw2, setPw2] = useState('');
   const [forgotSent, setForgotSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [err, setErr] = useState('');
   const t = S.dangNhap;
+  const v = S.taiKhoan;
   const isLogin = mode === 'login';
 
-  const submit = () => {
-    if (isLogin) app.login(email);
-    else app.register(name, email, t.tenMacDinh);
-    // Quay lại đúng chỗ đang xem (ví dụ trang phim vừa bấm Lưu)
-    if (router.canGoBack()) router.back();
-    else router.replace('/');
+  const switchMode = (m: 'login' | 'register') => {
+    setMode(m);
+    setErr('');
+    setForgotSent(false);
+  };
+
+  // Kiểm tra nhanh trước khi hỏi Firebase
+  const check = (): string => {
+    if (!isLogin && !name.trim()) return v.nhapTen;
+    if (!email.trim()) return v.nhapEmail;
+    if (!pw) return v.nhapMatKhau;
+    if (!isLogin && pw.length < 6) return v.matKhauNgan;
+    if (!isLogin && pw !== pw2) return v.matKhauKhongKhop;
+    return '';
+  };
+
+  const submit = async () => {
+    if (busy) return;
+    const bad = check();
+    setErr(bad);
+    setForgotSent(false);
+    if (bad) return;
+    setBusy(true);
+    try {
+      if (isLogin) await app.login(email, pw);
+      else await app.register(name, email, pw);
+      // Quay lại đúng chỗ đang xem (ví dụ trang phim vừa bấm Lưu)
+      if (router.canGoBack()) router.back();
+      else router.replace('/');
+    } catch (e) {
+      setErr(authErrorText(e));
+      setBusy(false);
+    }
+  };
+
+  const forgot = async () => {
+    if (busy) return;
+    setForgotSent(false);
+    if (!email.trim()) {
+      setErr(v.nhapEmailDeLayLai);
+      return;
+    }
+    setErr('');
+    setBusy(true);
+    try {
+      await app.forgotPassword(email);
+      setForgotSent(true);
+    } catch (e) {
+      setErr(authErrorText(e));
+    }
+    setBusy(false);
   };
 
   return (
@@ -61,7 +111,7 @@ export default function DangNhap() {
           <Toggle
             label={t.dangNhap}
             on={isLogin}
-            onPress={() => setMode('login')}
+            onPress={() => switchMode('login')}
             height={40}
             radius={9}
             offBg="transparent"
@@ -71,10 +121,7 @@ export default function DangNhap() {
           <Toggle
             label={t.dangKy}
             on={!isLogin}
-            onPress={() => {
-              setMode('register');
-              setForgotSent(false);
-            }}
+            onPress={() => switchMode('register')}
             height={40}
             radius={9}
             offBg="transparent"
@@ -107,18 +154,26 @@ export default function DangNhap() {
             height={36}
             size={13}
             style={{ alignSelf: 'flex-end', marginTop: -8, paddingHorizontal: 0 }}
-            onPress={() => setForgotSent(true)}
+            onPress={forgot}
           />
         ) : null}
         {forgotSent && isLogin ? (
           <View style={styles.info}>
             <Txt size={13} lh={1.5} color={colors.infoText}>
-              {t.daGuiLink}
+              {t.daGuiLink} {t.daGuiLinkSpam}
             </Txt>
           </View>
         ) : null}
 
-        <Btn label={isLogin ? t.dangNhap : t.taoTaiKhoan} onPress={submit} />
+        {err ? (
+          <View style={styles.err} accessibilityLiveRegion="polite">
+            <Txt size={13} lh={1.5} color={colors.red}>
+              {err}
+            </Txt>
+          </View>
+        ) : null}
+
+        <Btn label={busy ? t.dangXuLy : isLogin ? t.dangNhap : t.taoTaiKhoan} onPress={submit} disabled={busy} />
 
         {DA_CO_CLOUD ? (
           <>
@@ -146,10 +201,6 @@ export default function DangNhap() {
             </Txt>
           </>
         ) : null}
-
-        <Txt size={12} lh={1.5} color={colors.textSub} style={{ textAlign: 'center' }}>
-          {t.giaLap}
-        </Txt>
       </ScrollView>
     </KeyboardAvoidingView>
   );
@@ -176,6 +227,13 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: 10,
     backgroundColor: colors.infoBg,
+  },
+  err: {
+    paddingVertical: 10,
+    paddingHorizontal: 12,
+    borderRadius: 10,
+    borderWidth: 1,
+    borderColor: colors.redBorder,
   },
   hr: {
     flex: 1,

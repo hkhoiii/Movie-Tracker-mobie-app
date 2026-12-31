@@ -59,6 +59,7 @@ interface BtnProps {
   style?: StyleProp<ViewStyle>;
   a11y?: string;
   color?: string;
+  disabled?: boolean;
 }
 
 const btnStyles: Record<BtnKind, { bg: string; fg: string; bd: string; w: FontWeight }> = {
@@ -71,16 +72,18 @@ const btnStyles: Record<BtnKind, { bg: string; fg: string; bd: string; w: FontWe
   text: { bg: 'transparent', fg: colors.accent, bd: 'transparent', w: 'semibold' },
 };
 
-export function Btn({ label, onPress, kind = 'primary', height = 48, size = 15, icon, style, a11y, color }: BtnProps) {
+export function Btn({ label, onPress, kind = 'primary', height = 48, size = 15, icon, style, a11y, color, disabled }: BtnProps) {
   const k = btnStyles[kind];
   return (
     <Pressable
       onPress={onPress}
+      disabled={disabled}
       accessibilityRole="button"
       accessibilityLabel={a11y}
+      accessibilityState={{ disabled: !!disabled }}
       style={({ pressed }) => [
         styles.btn,
-        { height, backgroundColor: k.bg, borderColor: k.bd, opacity: pressed ? 0.75 : 1 },
+        { height, backgroundColor: k.bg, borderColor: k.bd, opacity: disabled ? 0.55 : pressed ? 0.75 : 1 },
         style,
       ]}
     >
