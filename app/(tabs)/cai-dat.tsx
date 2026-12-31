@@ -15,6 +15,7 @@ export default function CaiDat() {
   const app = useApp();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  if (!app.authReady) return null; // đang đọc phiên đăng nhập lúc mở app
   if (!app.loggedIn || !app.account) return <Redirect href="/" />;
   const acc = app.account;
   const t = S.caiDat;

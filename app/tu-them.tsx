@@ -30,6 +30,8 @@ export default function TuThem() {
   const [note, setNote] = useState(editing ? (app.getItem(editing.id)?.note ?? '') : '');
   const [posterUri, setPosterUri] = useState<string | undefined>(editing?.posterUri);
 
+  if (!app.authReady) return null; // đang đọc phiên đăng nhập lúc mở app
+
   if (!app.loggedIn) return <Redirect href="/" />;
 
   const pickImage = async () => {

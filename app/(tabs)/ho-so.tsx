@@ -20,6 +20,7 @@ export default function HoSo() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  if (!app.authReady) return null; // đang đọc phiên đăng nhập lúc mở app
   if (!app.loggedIn || !app.account) return <Redirect href="/" />;
   const acc = app.account;
 

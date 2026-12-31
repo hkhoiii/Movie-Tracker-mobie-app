@@ -151,6 +151,7 @@ export const S = {
     tapMoi: 'Tập mới',
     them1Tap: '+1 tập',
     dungOTap: (ep: number, tong: number) => `Dừng ở tập ${ep}/${tong}`,
+    boDoPhimLe: 'Xem dở, chưa hết phim',
     trong: 'Chưa có phim nào ở mục này.',
     ghiChuGoiY: 'Phim chưa rõ tên. Mở ghi chú và bấm “Tìm và gắn phim” khi đã biết tên.',
     moPhim: (ten: string) => `Mở ${ten}`,

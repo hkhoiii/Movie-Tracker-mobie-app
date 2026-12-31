@@ -23,6 +23,8 @@ export default function GhiChu() {
   const [link, setLink] = useState(note?.link ?? '');
   const t = S.ghiChu;
 
+  if (!app.authReady) return null; // đang đọc phiên đăng nhập lúc mở app
+
   if (!app.loggedIn) return <Redirect href="/" />;
 
   const toNotes = () => router.dismissTo('/tu-phim');

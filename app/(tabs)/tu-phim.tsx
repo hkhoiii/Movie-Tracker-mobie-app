@@ -26,6 +26,7 @@ export default function TuPhim() {
   const app = useApp();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  if (!app.authReady) return null; // đang đọc phiên đăng nhập lúc mở app
   if (!app.loggedIn) return <Redirect href="/" />;
 
   const f = app.shelfFilter;
@@ -167,7 +168,7 @@ function ShelfCard({ item, movie }: { item: ShelfItem; movie: Movie }) {
 
         {item.status === 'bo_do' ? (
           <Txt size={12} color={colors.textSub}>
-            {S.tuPhim.dungOTap(item.ep, total)}
+            {movie.kind === 'phim_bo' ? S.tuPhim.dungOTap(item.ep, total) : S.tuPhim.boDoPhimLe}
           </Txt>
         ) : null}
       </View>

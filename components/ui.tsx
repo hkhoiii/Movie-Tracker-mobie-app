@@ -311,13 +311,13 @@ export function Poster({
         style,
       ]}
     >
+      {/* Chữ viết tắt luôn nằm bên dưới: ảnh chưa tải được (mất mạng) thì vẫn thấy chữ */}
+      <Txt size={font} w="bold" color={colors.posterText}>
+        {movie.ini}
+      </Txt>
       {movie.posterUri ? (
         <Image source={{ uri: movie.posterUri }} style={StyleSheet.absoluteFill} contentFit="cover" />
-      ) : (
-        <Txt size={font} w="bold" color={colors.posterText}>
-          {movie.ini}
-        </Txt>
-      )}
+      ) : null}
       {children}
     </View>
   );

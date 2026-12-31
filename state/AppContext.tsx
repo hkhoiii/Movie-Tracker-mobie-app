@@ -1,8 +1,8 @@
 // "Bộ não" của app: nhớ ai đang đăng nhập, tủ phim, ghi chú, cài đặt
 // và hộp thoại nào đang mở. Mọi màn hình đọc và sửa dữ liệu qua đây.
 // Thông tin phim lấy từ TMDB (lib/tmdb.ts). Tài khoản là tài khoản Firebase thật (lib/auth.ts).
-// Tủ phim, ghi chú hiện chỉ nằm trong bộ nhớ lúc app đang mở; Bước 4 sẽ lưu vào máy (AsyncStorage),
-// Bước 8 đồng bộ lên cloud.
+// Tủ phim, ghi chú, cài đặt được ghi vào máy ngay mỗi lần sửa, riêng theo từng tài khoản
+// (lib/userStore.ts). Bước 8 sẽ đồng bộ thêm lên cloud.
 
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -10,6 +10,7 @@ import { makeNewAccount, makeShelfItem } from '@/lib/account';
 import { resetPassword, signIn, signOutUser, signUp, watchUser, type User } from '@/lib/auth';
 import { initials, todayIso } from '@/lib/format';
 import { recall } from '@/lib/movieStore';
+import { loadAccount, saveAccount } from '@/lib/userStore';
 import type { Account, Kind, Movie, QuickNote, Settings, ShelfFilter, ShelfItem, Status } from '@/lib/types';
 
 export type Modal =
@@ -60,6 +61,8 @@ function useAppState() {
   const [state, setState] = useState(initialState);
   // Tên vừa gõ ở màn Đăng ký (Firebase báo "đã đăng nhập" trước khi kịp lưu tên)
   const nameHint = useRef('');
+  // Mã tài khoản Firebase mới nhất (để bỏ qua kết quả đọc sổ đã cũ nếu bạn vừa đăng xuất)
+  const authUid = useRef<string | null>(null);
 
   const account = state.currentId ? state.accounts[state.currentId] : null;
   const loggedIn = !!account;
@@ -154,24 +157,35 @@ function useAppState() {
     };
   };
 
-  // Firebase báo ai đang đăng nhập: lúc mở app (nhớ phiên cũ), khi đăng nhập, khi đăng xuất
+  // Firebase báo ai đang đăng nhập: lúc mở app (nhớ phiên cũ), khi đăng nhập, khi đăng xuất.
+  // Đăng nhập thì mở "cuốn sổ" của tài khoản đó trong máy rồi mới vào.
   useEffect(
     () =>
       watchUser((u: User | null) => {
-        setState((s) => {
-          if (!u) {
-            return { ...s, authReady: true, currentId: null, modal: null, fabOpen: false, attachNoteId: null };
-          }
-          if (s.currentId === u.uid) return { ...s, authReady: true };
-          const email = u.email ?? '';
-          const name = u.displayName || nameHint.current.trim() || email.split('@')[0];
-          const old = s.accounts[u.uid];
-          const acc = old ? { ...old, name, email } : makeNewAccount(u.uid, name, email);
-          return { ...enterAccount(s, acc), authReady: true };
+        authUid.current = u?.uid ?? null;
+        if (!u) {
+          setState((s) => ({ ...s, authReady: true, currentId: null, modal: null, fabOpen: false, attachNoteId: null }));
+          return;
+        }
+        loadAccount(u.uid).then((saved) => {
+          if (authUid.current !== u.uid) return; // đã đăng xuất / đổi tài khoản trong lúc đọc
+          setState((s) => {
+            if (s.currentId === u.uid) return { ...s, authReady: true };
+            const email = u.email ?? '';
+            const base = s.accounts[u.uid] ?? saved; // bản đang mở trong app luôn mới hơn bản trong máy
+            const name = u.displayName || base?.name || nameHint.current.trim() || email.split('@')[0];
+            const acc = base ? { ...base, name, email } : makeNewAccount(u.uid, name, email);
+            return { ...enterAccount(s, acc), authReady: true };
+          });
         });
       }),
     [],
   );
+
+  // Mỗi lần dữ liệu của tài khoản đang đăng nhập thay đổi thì ghi ngay vào máy
+  useEffect(() => {
+    if (account) saveAccount(account);
+  }, [account]);
 
   const actions = {
     // ---- Tài khoản (Firebase). Lỗi được ném ra để màn Đăng nhập hiện câu tiếng Việt ----
